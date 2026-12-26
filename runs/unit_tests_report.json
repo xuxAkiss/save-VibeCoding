@@ -1,0 +1,1208 @@
+{
+  "system_total_agents": 4,
+  "tested_agents_count": 4,
+  "coverage_ratio": "4/4",
+  "passed_count": 4,
+  "pass_ratio": "4/4",
+  "results": [
+    {
+      "test_id": "UT-FORENSICS-01",
+      "agent_name": "ForensicsAgent",
+      "title": "项目代码AST+跨工具日志取证与注水/代劳三维甄别单测",
+      "input": {
+        "project_id": "PROJ-AGENT-HUB",
+        "extra_claims_to_verify": [
+          "基于 Redis 分布式锁与 Kubernetes 微服务集群支撑十万 QPS 并发评审",
+          "100% 纯手写独立从零实现 SQLite WAL 存储引擎与前端可视化组件"
+        ]
+      },
+      "preset_pass_conditions": [
+        "准确识别核心掌握项（包含 Pydantic / Schema Validation、Multi-Agent Orchestration、HTTPX / REST API Client 等）为 VERIFIED_CORE",
+        "准确识别 AI 代劳盲区（包含 SQLite / SQL Database、HTML/CSS/JS Interactive UI）为 AI_DELEGATED",
+        "对虚构的 Redis/Kubernetes 十万 QPS 自述给出 FABRICATED_DEBUNKED 判定，对 AI 代写包装成纯手写给出 OVERCLAIMED_AI 判定",
+        "所有关键取证结论均绑定代码扫描与日志证据编号（E-CODE-*、E-LOG-*）"
+      ],
+      "validation": {
+        "passed": true,
+        "checks": [
+          {
+            "name": "实证技术归属分级 (VERIFIED_CORE / AI_DELEGATED 区分)",
+            "passed": true,
+            "detail": "核心实证项 7 个 (Python, Pydantic / Schema Validation, HTTPX / REST API Client, Multi-Agent Orchestration)，AI代劳项 4 个 (SQLite / SQL Database, Asyncio / Concurrency, HTML/CSS/JS Interactive UI, HTTP Server / Web Backend)。"
+          },
+          {
+            "name": "代码静态扫描与交互日志双重证据绑定 (E-CODE & E-LOG)",
+            "passed": true,
+            "detail": "绑定证据编号：['E-CODE001', 'E-LOG002']"
+          },
+          {
+            "name": "注水/代劳夸大自述证伪判定",
+            "passed": true,
+            "detail": "输出自述核查结果：['VERIFIED', 'VERIFIED', 'FABRICATED_DEBUNKED', 'FABRICATED_DEBUNKED']"
+          }
+        ]
+      },
+      "passed": true,
+      "artifact": {
+        "artifact_id": "ART-FORENSICS-v1",
+        "version": 1,
+        "invocation_mode": "standalone",
+        "project_id": "PROJ-AGENT-HUB",
+        "project_name": "CampusFlow 多智能体课程实验评审与协作工作台",
+        "source_tools": [
+          "antigravity",
+          "codex"
+        ],
+        "total_code_lines": 940,
+        "test_file_count": 3,
+        "user_turn_count": 3,
+        "architectural_turn_count": 2,
+        "debug_turn_count": 0,
+        "delegation_turn_count": 1,
+        "overall_ownership_score": 66.8,
+        "project_highlights": [
+          "基于 Pydantic 强类型 Schema 与证据 DAG 实现多智能体动态评审状态机，支持冲突打回重审闭环（E-CODE001、E-LOG002）。",
+          "使用 HTTPX 构建 REST API 客户端，并针对本地代理拦截超时问题完成定位与修复（E-CODE001、E-LOG002）。",
+          "具备离线 Mock 单元测试，覆盖多智能体评审冲突与重审流程验证（E-CODE001、E-LOG002）。",
+          "代码库包含 LLM Prompt 与结构化输出、证据账本/可追溯性及多智能体编排等核心能力（E-CODE001）。"
+        ],
+        "tech_items": [
+          {
+            "tech_name": "Python",
+            "category": "backend",
+            "ownership_level": "VERIFIED_CORE",
+            "in_codebase": true,
+            "code_refs": [
+              "src/schemas.py",
+              "src/llm_gateway.py",
+              "src/orchestrator.py",
+              "src/storage_sqlite.py"
+            ],
+            "user_architectural_mentions": 1,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": false,
+            "rationale": "代码库已实装（src/schemas.py, src/llm_gateway.py），且用户在 1 轮架构约束 / 0 轮排错审阅中实质主导。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "Pydantic / Schema Validation",
+            "category": "engineering",
+            "ownership_level": "VERIFIED_CORE",
+            "in_codebase": true,
+            "code_refs": [
+              "src/schemas.py"
+            ],
+            "user_architectural_mentions": 1,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": false,
+            "rationale": "代码库已实装（src/schemas.py），且用户在 1 轮架构约束 / 0 轮排错审阅中实质主导。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "HTTPX / REST API Client",
+            "category": "backend",
+            "ownership_level": "VERIFIED_CORE",
+            "in_codebase": true,
+            "code_refs": [
+              "src/llm_gateway.py"
+            ],
+            "user_architectural_mentions": 1,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": false,
+            "rationale": "代码库已实装（src/llm_gateway.py），且用户在 1 轮架构约束 / 0 轮排错审阅中实质主导。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "Multi-Agent Orchestration",
+            "category": "ai_agent",
+            "ownership_level": "VERIFIED_CORE",
+            "in_codebase": true,
+            "code_refs": [
+              "src/schemas.py",
+              "src/orchestrator.py",
+              "tests/test_orchestrator.py"
+            ],
+            "user_architectural_mentions": 2,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": false,
+            "rationale": "代码库已实装（src/schemas.py, src/orchestrator.py），且用户在 2 轮架构约束 / 0 轮排错审阅中实质主导。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "Evidence Ledger / DAG Traceability",
+            "category": "ai_agent",
+            "ownership_level": "VERIFIED_CORE",
+            "in_codebase": true,
+            "code_refs": [
+              "src/orchestrator.py"
+            ],
+            "user_architectural_mentions": 1,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": false,
+            "rationale": "代码库已实装（src/orchestrator.py），且用户在 1 轮架构约束 / 0 轮排错审阅中实质主导。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "LLM Prompt & Structured Output",
+            "category": "ai_agent",
+            "ownership_level": "VERIFIED_CORE",
+            "in_codebase": true,
+            "code_refs": [],
+            "user_architectural_mentions": 1,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": false,
+            "rationale": "代码库已实装（核心模块），且用户在 1 轮架构约束 / 0 轮排错审阅中实质主导。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "Unit Testing & Verification",
+            "category": "testing",
+            "ownership_level": "VERIFIED_CORE",
+            "in_codebase": true,
+            "code_refs": [
+              "tests/test_orchestrator.py"
+            ],
+            "user_architectural_mentions": 1,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": false,
+            "rationale": "代码库已实装（tests/test_orchestrator.py），且用户在 1 轮架构约束 / 0 轮排错审阅中实质主导。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "SQLite / SQL Database",
+            "category": "backend",
+            "ownership_level": "AI_DELEGATED",
+            "in_codebase": true,
+            "code_refs": [
+              "src/storage_sqlite.py"
+            ],
+            "user_architectural_mentions": 0,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": true,
+            "rationale": "代码库存在该实现（src/storage_sqlite.py），但用户 Prompt 中无实质设计或排错介入，属 AI 代劳生成盲区。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "Asyncio / Concurrency",
+            "category": "fundamentals",
+            "ownership_level": "AI_DELEGATED",
+            "in_codebase": true,
+            "code_refs": [
+              "src/storage_sqlite.py",
+              "src/web_dashboard.py"
+            ],
+            "user_architectural_mentions": 0,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": true,
+            "rationale": "代码库存在该实现（src/storage_sqlite.py, src/web_dashboard.py），但用户 Prompt 中无实质设计或排错介入，属 AI 代劳生成盲区。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "HTML/CSS/JS Interactive UI",
+            "category": "frontend",
+            "ownership_level": "AI_DELEGATED",
+            "in_codebase": true,
+            "code_refs": [
+              "src/static/index.html"
+            ],
+            "user_architectural_mentions": 0,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": true,
+            "rationale": "代码库存在该实现（src/static/index.html），但用户 Prompt 中无实质设计或排错介入，属 AI 代劳生成盲区。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "HTTP Server / Web Backend",
+            "category": "backend",
+            "ownership_level": "AI_DELEGATED",
+            "in_codebase": true,
+            "code_refs": [],
+            "user_architectural_mentions": 0,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": true,
+            "rationale": "代码库存在该实现（依赖/模块），但用户 Prompt 中无实质设计或排错介入，属 AI 代劳生成盲区。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "Matplotlib / Data Visualization",
+            "category": "data",
+            "ownership_level": "UNSUPPORTED",
+            "in_codebase": false,
+            "code_refs": [],
+            "user_architectural_mentions": 0,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": false,
+            "rationale": "静态代码树与依赖清单均未检出该技术实现，无代码事实支撑，严禁写入简历。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "Redis / Distributed Cache",
+            "category": "distributed",
+            "ownership_level": "UNSUPPORTED",
+            "in_codebase": false,
+            "code_refs": [],
+            "user_architectural_mentions": 0,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": false,
+            "rationale": "静态代码树与依赖清单均未检出该技术实现，无代码事实支撑，严禁写入简历。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "tech_name": "Docker / Kubernetes Microservices",
+            "category": "distributed",
+            "ownership_level": "UNSUPPORTED",
+            "in_codebase": false,
+            "code_refs": [],
+            "user_architectural_mentions": 0,
+            "user_debug_mentions": 0,
+            "vibe_delegation_only": false,
+            "rationale": "静态代码树与依赖清单均未检出该技术实现，无代码事实支撑，严禁写入简历。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          }
+        ],
+        "verified_core_techs": [
+          "Python",
+          "Pydantic / Schema Validation",
+          "HTTPX / REST API Client",
+          "Multi-Agent Orchestration",
+          "Evidence Ledger / DAG Traceability",
+          "LLM Prompt & Structured Output",
+          "Unit Testing & Verification"
+        ],
+        "ai_delegated_techs": [
+          "SQLite / SQL Database",
+          "Asyncio / Concurrency",
+          "HTML/CSS/JS Interactive UI",
+          "HTTP Server / Web Backend"
+        ],
+        "unsupported_techs": [
+          "Matplotlib / Data Visualization",
+          "Redis / Distributed Cache",
+          "Docker / Kubernetes Microservices"
+        ],
+        "claim_verdicts": [
+          {
+            "claim_text": "亲自设计基于 Pydantic 强类型 Schema 与证据 DAG 的多智能体动态评审状态机，定位并修复 HTTPX 本地代理拦截超时问题",
+            "verdict": "VERIFIED",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ],
+            "explanation": "代码实现与用户架构/排错交互日志双重印证，可作为核心实证亮点。"
+          },
+          {
+            "claim_text": "构建离线 Mock 单元测试验证冲突打回重审闭环",
+            "verdict": "VERIFIED",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ],
+            "explanation": "代码实现与用户架构/排错交互日志双重印证，可作为核心实证亮点。"
+          },
+          {
+            "claim_text": "基于 Redis 分布式锁与 Kubernetes 微服务集群支撑十万 QPS 并发评审",
+            "verdict": "FABRICATED_DEBUNKED",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ],
+            "explanation": "代码库未检出 Redis / Distributed Cache, Docker / Kubernetes Microservices；无任何压测脚本与高并发架构支撑虚构 QPS 指标，判定为错误前提/虚假包装。"
+          },
+          {
+            "claim_text": "100% 纯手写独立从零实现 SQLite WAL 存储引擎与前端可视化组件",
+            "verdict": "FABRICATED_DEBUNKED",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ],
+            "explanation": "代码库未检出 Matplotlib / Data Visualization，判定为错误前提/虚假包装。"
+          }
+        ],
+        "pending_uncertainties": [
+          "缺少线上压测数据与真实并发指标，无法验证高 QPS 或生产级吞吐能力。",
+          "AI 代劳的 SQLite、Asyncio、Web 后端与前端交互模块未见到破坏性测试或故障注入验证记录。",
+          "代码库未检出 Redis、Kubernetes、Matplotlib 等声明技术，相关分布式锁、微服务集群与可视化能力无法核实。",
+          "总代码量约 940 行、测试文件 3 个，测试覆盖范围与边界条件完整性仍需进一步确认。"
+        ],
+        "user_true_role_summary": "用户真实贡献集中在核心架构与关键排错：亲自设计基于 Pydantic Schema 和证据 DAG 的多智能体评审状态机，并定位修复 HTTPX 本地代理拦截超时问题；同时通过离线 Mock 单元测试验证冲突打回重审闭环。AI 代劳边界主要在 SQLite 存储、Asyncio 并发、HTML/CSS/JS 交互界面及 HTTP Web 后端等外围模块，这些模块缺少用户亲自调试或破坏性测试记录。",
+        "evidence_ids": [
+          "E-CODE001",
+          "E-LOG002"
+        ],
+        "claims": [
+          {
+            "category": "forensics_core",
+            "epistemic_type": "FACT",
+            "statement": "项目 `CampusFlow 多智能体课程实验评审与协作工作台` 代码共 940 行，用户实证核心掌握技术栈为：Python, Pydantic / Schema Validation, HTTPX / REST API Client, Multi-Agent Orchestration, Evidence Ledger / DAG Traceability, LLM Prompt & Structured Output, Unit Testing & Verification（综合掌控度 66.8%）。",
+            "structured_data": {
+              "verified_core_techs": [
+                "Python",
+                "Pydantic / Schema Validation",
+                "HTTPX / REST API Client",
+                "Multi-Agent Orchestration",
+                "Evidence Ledger / DAG Traceability",
+                "LLM Prompt & Structured Output",
+                "Unit Testing & Verification"
+              ],
+              "overall_ownership_score": 66.8,
+              "total_code_lines": 940
+            },
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ],
+            "depends_on_constraints": [],
+            "depends_on_claims": [],
+            "critical": true
+          },
+          {
+            "category": "forensics_blindspot",
+            "epistemic_type": "SPECULATION",
+            "statement": "检出 AI 代劳盲区技术：SQLite / SQL Database, Asyncio / Concurrency, HTML/CSS/JS Interactive UI, HTTP Server / Web Backend；代码虽已存在但日志缺乏用户实质设计/排错证据，面试深挖风险高，归为待补全核实项。",
+            "structured_data": {
+              "ai_delegated_techs": [
+                "SQLite / SQL Database",
+                "Asyncio / Concurrency",
+                "HTML/CSS/JS Interactive UI",
+                "HTTP Server / Web Backend"
+              ]
+            },
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ],
+            "depends_on_constraints": [],
+            "depends_on_claims": [],
+            "critical": true
+          },
+          {
+            "category": "forensics_debunk",
+            "epistemic_type": "FACT",
+            "statement": "证伪/纠偏结论：针对自述『基于 Redis 分布式锁与 Kubernetes 微服务集群支撑十万 QPS 并发评审』判定为 FABRICATED_DEBUNKED（代码库未检出 Redis / Distributed Cache, Docker / Kubernetes Microservices；无任何压测脚本与高并发架构支撑虚构 QPS 指标，判定为错误前提/虚假包装。）",
+            "structured_data": {
+              "claim_text": "基于 Redis 分布式锁与 Kubernetes 微服务集群支撑十万 QPS 并发评审",
+              "verdict": "FABRICATED_DEBUNKED",
+              "evidence_ids": [
+                "E-CODE001",
+                "E-LOG002"
+              ],
+              "explanation": "代码库未检出 Redis / Distributed Cache, Docker / Kubernetes Microservices；无任何压测脚本与高并发架构支撑虚构 QPS 指标，判定为错误前提/虚假包装。"
+            },
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ],
+            "depends_on_constraints": [],
+            "depends_on_claims": [],
+            "critical": true
+          },
+          {
+            "category": "forensics_debunk",
+            "epistemic_type": "FACT",
+            "statement": "证伪/纠偏结论：针对自述『100% 纯手写独立从零实现 SQLite WAL 存储引擎与前端可视化组件』判定为 FABRICATED_DEBUNKED（代码库未检出 Matplotlib / Data Visualization，判定为错误前提/虚假包装。）",
+            "structured_data": {
+              "claim_text": "100% 纯手写独立从零实现 SQLite WAL 存储引擎与前端可视化组件",
+              "verdict": "FABRICATED_DEBUNKED",
+              "evidence_ids": [
+                "E-CODE001",
+                "E-LOG002"
+              ],
+              "explanation": "代码库未检出 Matplotlib / Data Visualization，判定为错误前提/虚假包装。"
+            },
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ],
+            "depends_on_constraints": [],
+            "depends_on_claims": [],
+            "critical": true
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1014,
+        "completion_tokens": 601,
+        "total_tokens": 1615,
+        "llm_calls": 1,
+        "tool_calls": 2,
+        "elapsed_ms": 2745
+      }
+    },
+    {
+      "test_id": "UT-JOBMATCH-01",
+      "agent_name": "JobMatchAgent",
+      "title": "表面泡沫vs真实能力双轨岗位匹配、方向纠偏与双图生成单测",
+      "input": {
+        "project_id": "PROJ-RAG-VIBE",
+        "constraints": {
+          "target_role": "llm_algorithm",
+          "prep_days": 10,
+          "hours_per_day": 2.0
+        }
+      },
+      "preset_pass_conditions": [
+        "精确输出各岗位的表面匹配度与真实实证匹配度，且 llm_algorithm 实证匹配度低于 45%（识别缺失 PyTorch 硬门槛）",
+        "触发选岗校准建议（pivot_recommended == True），推荐更高实证适配度的工程类岗位（如 ai_agent_engineer）",
+        "成功调用确定性绘图引擎在磁盘生成非空的岗位匹配对比柱状图（*_job_match.png）与六维能力雷达图（*_capability_radar.png）",
+        "输出关键判断绑定工具核验编号（E-JOB-*）"
+      ],
+      "validation": {
+        "passed": true,
+        "checks": [
+          {
+            "name": "表面匹配度 vs 真实实证匹配度双轨精算",
+            "passed": true,
+            "detail": "评估 6 类岗位；推荐主攻：AI Agent 应用开发工程师（校招/实习）"
+          },
+          {
+            "name": "双可视化图表物理文件生成 (柱状对比图 + 六维雷达图)",
+            "passed": true,
+            "detail": "bar=ut_proj-rag-vibe_job_match.png, radar=ut_proj-rag-vibe_capability_radar.png"
+          },
+          {
+            "name": "缺失硬门槛时的选岗方向校准触发 (Pivot Check)",
+            "passed": true,
+            "detail": "llm_algorithm 实证分=34.0%, pivot=True -> ai_agent_engineer"
+          }
+        ]
+      },
+      "passed": true,
+      "artifact": {
+        "artifact_id": "ART-JOBMATCH-v1",
+        "version": 1,
+        "invocation_mode": "standalone",
+        "requested_target_role": "llm_algorithm",
+        "effective_recommended_role": "ai_agent_engineer",
+        "effective_recommended_title": "AI Agent 应用开发工程师（校招/实习）",
+        "pivot_recommended": true,
+        "pivot_reason": "用户原意向岗位「大模型算法工程师（预训练与微调方向）」真实能力匹配度仅 34.0% （缺失硬性门槛：PyTorch / Model Fine-tuning），而「AI Agent 应用开发工程师（校招/实习）」实证匹配度达 64.4%，建议主攻方向校准。",
+        "role_matches": [
+          {
+            "job_id": "JD-AGENT-01",
+            "role_key": "ai_agent_engineer",
+            "job_title": "AI Agent 应用开发工程师（校招/实习）",
+            "company_tier": "一线AI应用与互联网大厂研发部",
+            "salary_range": "250-400元/天 | 校招 22k-32k",
+            "surface_match_score": 72.5,
+            "honest_match_score": 64.4,
+            "inflation_gap": 8.1,
+            "hard_gate_passed": true,
+            "matched_core_skills": [
+              "Python",
+              "LLM Prompt & Structured Output",
+              "Pydantic / Schema Validation",
+              "HTTPX / REST API Client"
+            ],
+            "delegated_risk_skills": [
+              "RAG / Vector Retrieval",
+              "HTTP Server / Web Backend"
+            ],
+            "missing_must_haves": [
+              "Multi-Agent Orchestration"
+            ],
+            "fit_level": "MODERATE_FIT",
+            "recommendation_note": "重点考察多智能体状态机编排、结构化输出可靠性、工具调用容错与证据可观测性，反对纯调包黑盒演示。"
+          },
+          {
+            "job_id": "JD-BACKEND-01",
+            "role_key": "python_backend",
+            "job_title": "Python 后端研发工程师（校招/实习）",
+            "company_tier": "中型成长型科技企业 / 云计算SaaS团队",
+            "salary_range": "220-350元/天 | 校招 18k-26k",
+            "surface_match_score": 57.5,
+            "honest_match_score": 47.3,
+            "inflation_gap": 10.2,
+            "hard_gate_passed": true,
+            "matched_core_skills": [
+              "Python",
+              "Pydantic / Schema Validation",
+              "HTTPX / REST API Client",
+              "CLI Tooling (Typer/Argparse)"
+            ],
+            "delegated_risk_skills": [
+              "HTTP Server / Web Backend"
+            ],
+            "missing_must_haves": [
+              "SQLite / SQL Database",
+              "Unit Testing & Verification"
+            ],
+            "fit_level": "MODERATE_FIT",
+            "recommendation_note": "重点考察接口契约设计、SQL 建表与事务一致性、并发线程安全及异常边界单测，不强求前端视觉复杂度。"
+          },
+          {
+            "job_id": "JD-FULLSTACK-01",
+            "role_key": "fullstack_web",
+            "job_title": "AI 全栈产品工程师（Web + LLM）",
+            "company_tier": "AI Native 创业团队 / 创新业务线",
+            "salary_range": "240-380元/天 | 校招 20k-28k",
+            "surface_match_score": 42.0,
+            "honest_match_score": 34.0,
+            "inflation_gap": 8.0,
+            "hard_gate_passed": false,
+            "matched_core_skills": [
+              "Python",
+              "LLM Prompt & Structured Output"
+            ],
+            "delegated_risk_skills": [
+              "HTTP Server / Web Backend",
+              "Document Generation (DOCX/PDF)"
+            ],
+            "missing_must_haves": [
+              "HTML/CSS/JS Interactive UI"
+            ],
+            "fit_level": "LOW_FIT",
+            "recommendation_note": "关注前后端闭环交付速度、交互体验与数据可视化呈现能力。"
+          },
+          {
+            "job_id": "JD-DATA-01",
+            "role_key": "data_engineer",
+            "job_title": "数据工程与分析开发工程师",
+            "company_tier": "金融科技 / 电商数据平台",
+            "salary_range": "200-320元/天 | 校招 17k-25k",
+            "surface_match_score": 42.0,
+            "honest_match_score": 34.0,
+            "inflation_gap": 8.0,
+            "hard_gate_passed": false,
+            "matched_core_skills": [
+              "Python",
+              "CLI Tooling (Typer/Argparse)",
+              "Pydantic / Schema Validation"
+            ],
+            "delegated_risk_skills": [
+              "Pandas / NumPy Data Processing"
+            ],
+            "missing_must_haves": [
+              "SQLite / SQL Database",
+              "Matplotlib / Data Visualization"
+            ],
+            "fit_level": "LOW_FIT",
+            "recommendation_note": "核心考察 SQL 多表聚合优化、脏数据清洗管道确定性与指标可视化准确性。"
+          },
+          {
+            "job_id": "JD-QADEV-01",
+            "role_key": "qa_dev",
+            "job_title": "测试开发工程师（AI 系统质量保障方向）",
+            "company_tier": "头部互联网基础架构 / 质量工程部",
+            "salary_range": "220-350元/天 | 校招 19k-27k",
+            "surface_match_score": 42.0,
+            "honest_match_score": 34.0,
+            "inflation_gap": 8.0,
+            "hard_gate_passed": false,
+            "matched_core_skills": [
+              "Python",
+              "Pydantic / Schema Validation",
+              "HTTPX / REST API Client",
+              "CLI Tooling (Typer/Argparse)"
+            ],
+            "delegated_risk_skills": [],
+            "missing_must_haves": [
+              "Unit Testing & Verification"
+            ],
+            "fit_level": "LOW_FIT",
+            "recommendation_note": "重点考察自动化断言体系、大模型非确定性输出的确定性门禁评测与回归测试框架设计。"
+          },
+          {
+            "job_id": "JD-ALGO-01",
+            "role_key": "llm_algorithm",
+            "job_title": "大模型算法工程师（预训练与微调方向）",
+            "company_tier": "大模型基座实验室 / 核心算法部",
+            "salary_range": "400-600元/天 | 校招 35k-50k",
+            "surface_match_score": 42.0,
+            "honest_match_score": 34.0,
+            "inflation_gap": 8.0,
+            "hard_gate_passed": false,
+            "matched_core_skills": [
+              "Python",
+              "LLM Prompt & Structured Output"
+            ],
+            "delegated_risk_skills": [
+              "Pandas / NumPy Data Processing",
+              "RAG / Vector Retrieval"
+            ],
+            "missing_must_haves": [
+              "PyTorch / Model Fine-tuning"
+            ],
+            "fit_level": "LOW_FIT",
+            "recommendation_note": "硬性要求 PyTorch 训练框架、LoRA/SFT 微调实验、损失函数与显存优化实证，纯 API 调用项目无法通过初筛。"
+          }
+        ],
+        "radar_dimensions": [
+          "工程架构与模块化",
+          "后端与数据库",
+          "AI/LLM编排集成",
+          "测试与排错掌控",
+          "前端与交互可视化",
+          "并发网络与基础"
+        ],
+        "radar_honest_scores": [
+          89.0,
+          83.0,
+          59.0,
+          28.0,
+          35.0,
+          28.0
+        ],
+        "radar_surface_scores": [
+          98.0,
+          98.0,
+          76.0,
+          28.0,
+          52.0,
+          28.0
+        ],
+        "radar_target_scores": [
+          80.0,
+          70.0,
+          88.0,
+          75.0,
+          60.0,
+          65.0
+        ],
+        "bar_chart_path": "D:\\云计算\\final\\viberesume\\runs\\charts\\ut_proj-rag-vibe_job_match.png",
+        "radar_chart_path": "D:\\云计算\\final\\viberesume\\runs\\charts\\ut_proj-rag-vibe_capability_radar.png",
+        "market_positioning_summary": "该项目真实偏向 AI Agent 应用开发工程师（校招/实习）岗位，实证匹配度 64.4%，表面匹配度 72.5%，泡沫差 8.1。用户原意向「大模型算法工程师（预训练与微调方向）」实证匹配度仅 34.0%，因缺失 PyTorch 与模型微调等硬性门槛，故触发选岗校准。表面与真实匹配度差距主要源于 RAG/向量检索、HTTP 服务等技能被归为委派风险项，且缺失多智能体编排这一必备项；同时测试与排错掌控（28.0）、并发网络与基础（28.0）为明显短板。建议主攻 AI Agent 应用开发方向，优先补强多智能体状态机编排、结构化输出可靠性、工具调用容错与证据可观测性，并同步提升单元测试与并发基础能力。",
+        "evidence_ids": [
+          "E-CODE001",
+          "E-LOG002",
+          "E-JOB003"
+        ],
+        "claims": [
+          {
+            "category": "job_positioning",
+            "epistemic_type": "INFERENCE",
+            "statement": "岗位适配结论：主推投递「AI Agent 应用开发工程师（校招/实习）」（实证匹配度 64.4%，表面匹配度 72.5%，Vibe 泡沫差 8.1%）。 已触发选岗校准：用户原意向岗位「大模型算法工程师（预训练与微调方向）」真实能力匹配度仅 34.0% （缺失硬性门槛：PyTorch / Model Fine-tuning），而「AI Agent 应用开发工程师（校招/实习）」实证匹配度达 64.4%，建议主攻方向校准。",
+            "structured_data": {
+              "recommended_role": "ai_agent_engineer",
+              "recommended_title": "AI Agent 应用开发工程师（校招/实习）",
+              "honest_match_score": 64.4,
+              "surface_match_score": 72.5,
+              "pivot_recommended": true
+            },
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002",
+              "E-JOB003"
+            ],
+            "depends_on_constraints": [
+              "target_role",
+              "exclude_frontend_emphasis"
+            ],
+            "depends_on_claims": [],
+            "critical": true
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1611,
+        "completion_tokens": 354,
+        "total_tokens": 1965,
+        "llm_calls": 1,
+        "tool_calls": 3,
+        "elapsed_ms": 2201
+      }
+    },
+    {
+      "test_id": "UT-COACH-01",
+      "agent_name": "CoachAgent",
+      "title": "急面时间预算约束下的防追问质询与微实验补全精算单测",
+      "input": {
+        "project_id": "PROJ-AGENT-HUB",
+        "target_role": "python_backend",
+        "constraints": {
+          "target_role": "python_backend",
+          "prep_days": 2,
+          "hours_per_day": 2.0,
+          "exclude_frontend_emphasis": true
+        }
+      },
+      "preset_pass_conditions": [
+        "自动切换为 SPRINT_TRIAGE 急面突击模式，且所有微实验预计耗时算术总和严格 <= 4.0 小时（available_hours）",
+        "针对后端高危 AI 代劳盲区（如 SQLite / SQL Database 或 Asyncio / Concurrency）生成具体面试官追问题与诚实回答边界",
+        "严格遵守 exclude_frontend_emphasis=true 约束，不排入无关前端视觉实验",
+        "绑定上游取证与精算工具证据编号（E-PLAN-*）"
+      ],
+      "validation": {
+        "passed": true,
+        "checks": [
+          {
+            "name": "微实验总学时确定性精确对齐且不超预算",
+            "passed": true,
+            "detail": "模式=SPRINT_TRIAGE，计划总耗时=3.0h <= 可用预算=4.0h"
+          },
+          {
+            "name": "高危面试追问题与诚实应答边界覆盖",
+            "passed": true,
+            "detail": "生成 4 道面试深挖题与 2 项动手微实验。"
+          },
+          {
+            "name": "前端弱化/排除约束遵守核验",
+            "passed": true,
+            "detail": "未排入任何前端视觉实验"
+          }
+        ]
+      },
+      "passed": true,
+      "artifact": {
+        "artifact_id": "ART-COACH-v1",
+        "version": 1,
+        "invocation_mode": "standalone",
+        "target_role": "python_backend",
+        "prep_days": 2,
+        "available_hours": 4.0,
+        "total_planned_hours": 3.0,
+        "schedule_mode": "SPRINT_TRIAGE",
+        "high_risk_questions": [
+          {
+            "question_id": "Q-01",
+            "target_skill": "SQLite / SQL Database",
+            "ownership_level": "AI_DELEGATED",
+            "interviewer_question": "我看你项目用了 SQLite 持久化，如果 Web 服务两个请求同时写库报 `database is locked` 怎么解决？你建了哪些索引？",
+            "why_high_risk": "`SQLite / SQL Database` 在当前项目中属于 AI 代写盲区，日志无用户手调记录，被追问底层细节极易露馅。",
+            "honest_answer_framework": "诚实说明初期由 AI 生成了基础 CRUD 封装，但自己补充完成了 WAL 并发写压测与索引查询计划核验，清楚单机写入吞吐边界。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "question_id": "Q-02",
+            "target_skill": "Asyncio / Concurrency",
+            "ownership_level": "AI_DELEGATED",
+            "interviewer_question": "你的后端用了 `ThreadingHTTPServer`，多个请求同时触发状态更新时线程安全吗？如果在锁里调大模型 API 会发生什么？",
+            "why_high_risk": "`Asyncio / Concurrency` 在当前项目中属于 AI 代写盲区，日志无用户手调记录，被追问底层细节极易露馅。",
+            "honest_answer_framework": "明确说明服务面向低并发单机工作台场景，解释清线程模型及将网络 I/O 剥离出内存状态锁的设计边界。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "question_id": "Q-03",
+            "target_skill": "HTTP Server / Web Backend",
+            "ownership_level": "AI_DELEGATED",
+            "interviewer_question": "你没用现成重型框架而是基于 `http.server` 搭服务，POST 请求体是怎么按字节读取的？文件下载接口怎么防 `../../` 路径穿越？",
+            "why_high_risk": "`HTTP Server / Web Backend` 在当前项目中属于 AI 代写盲区，日志无用户手调记录，被追问底层细节极易露馅。",
+            "honest_answer_framework": "结合零外部依赖需求说明选型背景，清晰阐述 `Content-Length` 精确读取、Pydantic 入参校验与导出目录白名单锚定机制。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "question_id": "Q-04",
+            "target_skill": "Python",
+            "ownership_level": "VERIFIED_CORE",
+            "interviewer_question": "你在 `Python` 模块为什么这样选型？相比其它主流方案做了什么工程权衡？",
+            "why_high_risk": "属于你真实主导的核心亮点，面试官必深挖设计取舍以确认非背诵八股。",
+            "honest_answer_framework": "直接结合你在开发时的真实约束决策（如环境兼容性、零依赖、确定性校验）展开 STAR 讲述。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          }
+        ],
+        "micro_experiments": [
+          {
+            "exp_id": "EXP-01",
+            "target_skill": "SQLite / SQL Database",
+            "title": "【急面突击走读】SQLite 事务隔离、WAL 模式与慢查询 EXPLAIN 实验",
+            "knowledge_to_study": [
+              "SQLite 默认锁机制 vs WAL (Write-Ahead Logging) 读写并发原理",
+              "复合索引最左前缀原则与 EXPLAIN QUERY PLAN 解读",
+              "Python sqlite3 上下文管理器中 commit/rollback 事务原子性边界"
+            ],
+            "experiment_steps": [
+              "走读项目中所有 `CREATE TABLE` 与 `SELECT` 语句（30分钟），画出主外键与索引关系。",
+              "在交互终端跑一次 `EXPLAIN QUERY PLAN` 并确认事务异常回滚位置（45分钟），准备好面试口述。"
+            ],
+            "verification_criterion": "不看 AI 提示独立写出核心表 DDL 并解释为何单机读多写少选 SQLite WAL 而非盲目上重型 DB。",
+            "estimated_hours": 1.5,
+            "priority": "P0_MUST_DO",
+            "unlocks_resume_phrasing": "结合业务读写特征验证 SQLite WAL 并发模式与查询执行计划优化，补充事务回滚边界测试确保数据一致性"
+          },
+          {
+            "exp_id": "EXP-02",
+            "target_skill": "Asyncio / Concurrency",
+            "title": "【急面突击走读】多线程共享状态竞态复现与锁粒度微实验",
+            "knowledge_to_study": [
+              "Python `ThreadingHTTPServer` 每请求一线程模型与可变全局状态竞态条件",
+              "`threading.Lock` / `RLock` 临界区最小化原则与死锁规避",
+              "I/O 密集型任务（LLM API 调用）中多线程 vs `asyncio` 事件循环的取舍"
+            ],
+            "experiment_steps": [
+              "定位项目中所有跨请求共享的全局变量与 `Lock` 实例（30分钟）。",
+              "确认锁内是否包含慢速网络 I/O 调用，准备清线程安全边界回答话术（45分钟）。"
+            ],
+            "verification_criterion": "能准确指出项目中哪几个共享对象存在并发读写风险及锁的保护范围。",
+            "estimated_hours": 1.5,
+            "priority": "P0_MUST_DO",
+            "unlocks_resume_phrasing": "针对多线程 HTTP 服务设计细粒度状态同步机制，剥离慢速 LLM 网络 I/O 与内存账本临界区以规避阻塞"
+          }
+        ],
+        "deferred_topics": [
+          "HTTP Server / Web Backend（需 1.5h，超出当前剩余准备时长预算，暂列为面试诚实止损项）"
+        ],
+        "storytelling_pitch_guide": "【2分钟STAR项目介绍话术】\nS（情境）：在课程实验评审场景中，多智能体协作产生的评审结论分散、难以追溯，且人工复核成本高。\nT（任务）：我需要在有限时间内构建一个可本地运行、零外部依赖的评审工作台，核心目标是让多智能体输出可验证、可追溯，并保证数据一致性。\nA（行动）：我主导了整体架构决策——采用Python + Pydantic做严格Schema校验，用HTTPX封装REST客户端，设计基于证据账本（Evidence Ledger）的DAG追溯机制，并编排多智能体流水线。对于SQLite持久化和多线程HTTP服务，我借助AI工具快速生成基础CRUD与线程模型骨架，但随后我亲自完成了WAL并发模式验证、索引查询计划核验以及共享状态锁粒度审查，确保工程闭环。\nR（结果）：系统实现了评审结论的确定性校验与全链路追溯，单元测试覆盖核心验证逻辑，并明确了单机低并发场景下的性能边界。\n【关键话术】当面试官追问AI代劳部分时，诚实说明：'这部分初期由AI生成基础封装，但我通过微实验补充了并发与事务边界的验证，清楚其适用边界与风险点。' 强调自己主导架构决策与验证闭环，而非单纯调用AI。",
+        "coaching_summary": "当前处于2天4小时的急面突击止损模式，总规划3小时，聚焦两个P0微实验：SQLite事务与索引（1.5h）和多线程并发锁粒度（1.5h）。策略上放弃HTTP Server底层细节的深度补全（超出预算），转为面试诚实止损项。核心准备原则：对已验证核心技术（Python、Pydantic、多智能体编排、证据账本、LLM结构化输出、单元测试）要能深入讲清设计取舍；对AI代劳技术（SQLite、Asyncio/并发、HTTP Server）要能诚实说明AI辅助边界，并展示通过微实验获得的验证认知。时间分配建议：EXP-01和EXP-02各1.5小时必须完成，剩余1小时用于模拟问答和话术演练。",
+        "evidence_ids": [
+          "E-CODE001",
+          "E-LOG002",
+          "E-PLAN003"
+        ],
+        "claims": [
+          {
+            "category": "completion_plan",
+            "epistemic_type": "INFERENCE",
+            "statement": "能力补全计划（SPRINT_TRIAGE）：针对岗位 `python_backend`，在 4.0h 上限内排入 2 个去泡沫微实验（总计 3.0h），识别 4 个高危面试追问边界。",
+            "structured_data": {
+              "target_role": "python_backend",
+              "schedule_mode": "SPRINT_TRIAGE",
+              "available_hours": 4.0,
+              "total_planned_hours": 3.0,
+              "exp_ids": [
+                "EXP-01",
+                "EXP-02"
+              ]
+            },
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002",
+              "E-PLAN003"
+            ],
+            "depends_on_constraints": [
+              "target_role",
+              "prep_days",
+              "hours_per_day",
+              "exclude_frontend_emphasis"
+            ],
+            "depends_on_claims": [],
+            "critical": true
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1924,
+        "completion_tokens": 754,
+        "total_tokens": 2678,
+        "llm_calls": 1,
+        "tool_calls": 3,
+        "elapsed_ms": 4245
+      }
+    },
+    {
+      "test_id": "UT-RESUME-01",
+      "agent_name": "ResumeAgent",
+      "title": "受证据约束的反注水简历撰写与 HTML/DOCX/PDF 三格式美观导出单测",
+      "input": {
+        "project_id": "PROJ-AGENT-HUB",
+        "target_role": "ai_agent_engineer",
+        "constraints": {
+          "target_role": "ai_agent_engineer",
+          "prep_days": 14,
+          "hours_per_day": 2.0,
+          "candidate_name": "林知行",
+          "education": "华东师范大学 · 计算机科学与技术（本科 2027届）"
+        }
+      },
+      "preset_pass_conditions": [
+        "通过全部 6 项确定性简历真实性门禁（honesty_audit_passed == True，零未核实吹嘘词、零 AI 代写冒充纯手写）",
+        "明确区分『当前可诚实投递条目（honest_now_bullets）』与『完成微实验后解锁条目（unlock_after_plan_bullets）』且逐条绑定证据编号",
+        "在磁盘成功生成排版完整、非空的 HTML、DOCX（Word）与 PDF 三种格式简历文件"
+      ],
+      "validation": {
+        "passed": true,
+        "checks": [
+          {
+            "name": "6项确定性反注水真实性门禁全通过",
+            "passed": true,
+            "detail": "全部 6 项诚信门禁通过"
+          },
+          {
+            "name": "当前可投递条目与解锁储备条目分层及证据绑定",
+            "passed": true,
+            "detail": "当前诚实投递条目 4 条，微实验解锁储备条目 4 条。"
+          },
+          {
+            "name": "美观简历三格式物理文件落盘核验 (HTML + DOCX + PDF)",
+            "passed": true,
+            "detail": "html=ut_proj-agent-hub_v1_resume.html, docx=ut_proj-agent-hub_v1_resume.docx, pdf=ut_proj-agent-hub_v1_resume.pdf"
+          }
+        ]
+      },
+      "passed": true,
+      "artifact": {
+        "artifact_id": "ART-RESUME-v1",
+        "version": 1,
+        "invocation_mode": "standalone",
+        "candidate_name": "林知行",
+        "education": "华东师范大学 · 计算机科学与技术（本科 2027届）",
+        "target_role": "ai_agent_engineer",
+        "target_job_title": "AI Agent 应用开发工程师（校招/实习）",
+        "target_city": "上海",
+        "project_header": "CampusFlow 多智能体课程实验评审与协作工作台",
+        "role_title_in_project": "核心架构与后端开发",
+        "tech_stack_line": "Python / Pydantic / HTTPX / Multi-Agent Orchestration / Evidence Ledger / LLM Prompt & Structured Output / Unit Testing & Verification",
+        "skills_summary_lines": [
+          "熟练掌握：Python 后端开发、Pydantic 数据校验与结构化输出、HTTPX 异步/同步 REST API 客户端、多智能体编排（Multi-Agent Orchestration）、证据账本与 DAG 可追溯性设计、LLM Prompt 工程与结构化输出约束、单元测试与验证。",
+          "了解/辅助使用：SQLite 数据库、Asyncio 并发、HTML/CSS/JS 交互界面、HTTP 服务端基础（以上模块在项目中由 AI 辅助生成，正在通过微实验补齐底层掌握）。"
+        ],
+        "honest_now_bullets": [
+          {
+            "bullet_id": "B-NOW-01",
+            "star_phase": "S",
+            "text": "针对课程实验评审中多智能体协作结果难以追溯的问题，设计并实现基于证据账本（Evidence Ledger）与 DAG 追溯链的评审工作台，将每个评审结论绑定到具体证据节点与来源，保证评审过程可审计。",
+            "ownership_level": "VERIFIED_CORE",
+            "focus_area": "ai_agent",
+            "required_exp_id": null,
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "bullet_id": "B-NOW-02",
+            "star_phase": "T",
+            "text": "负责多智能体编排层与 LLM 结构化输出约束：使用 Pydantic 定义评审输入/输出 Schema，通过 HTTPX 调用 LLM REST API，并对模型返回进行强校验与失败重试，确保下游消费的数据格式稳定。",
+            "ownership_level": "VERIFIED_CORE",
+            "focus_area": "ai_agent",
+            "required_exp_id": null,
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "bullet_id": "B-NOW-03",
+            "star_phase": "A",
+            "text": "在约 940 行代码规模的项目中，围绕核心编排与证据账本模块编写 3 个测试文件，覆盖 Schema 校验、DAG 追溯路径与异常分支，通过单元测试验证关键逻辑的正确性。",
+            "ownership_level": "VERIFIED_CORE",
+            "focus_area": "testing",
+            "required_exp_id": null,
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "bullet_id": "B-NOW-04",
+            "star_phase": "R",
+            "text": "项目整体归属度评分 66.8%，核心编排、证据账本与结构化输出链路为本人主导实现；数据库、并发、Web 服务端与前端界面为 AI 辅助生成模块，已在简历中如实区分，并规划通过微实验补齐底层掌握。",
+            "ownership_level": "VERIFIED_CORE",
+            "focus_area": "general",
+            "required_exp_id": null,
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          }
+        ],
+        "unlock_after_plan_bullets": [
+          {
+            "bullet_id": "B-UNLOCK-01",
+            "star_phase": "UNLOCK",
+            "text": "完成 EXP-01 后，可补充：构建零外部框架依赖的多线程 HTTP REST 服务端，落实请求体 Pydantic 强校验、标准状态码分级与文件下载路径白名单防护。",
+            "ownership_level": "AI_DELEGATED",
+            "focus_area": "general",
+            "required_exp_id": "EXP-01",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-PLAN003"
+            ]
+          },
+          {
+            "bullet_id": "B-UNLOCK-02",
+            "star_phase": "UNLOCK",
+            "text": "完成 EXP-02 后，可补充：结合业务读写特征验证 SQLite WAL 并发模式与查询执行计划优化，补充事务回滚边界测试确保数据一致性。",
+            "ownership_level": "AI_DELEGATED",
+            "focus_area": "general",
+            "required_exp_id": "EXP-02",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-PLAN003"
+            ]
+          },
+          {
+            "bullet_id": "B-UNLOCK-03",
+            "star_phase": "UNLOCK",
+            "text": "完成 EXP-03 后，可补充：针对多线程 HTTP 服务设计细粒度状态同步机制，剥离慢速 LLM 网络 I/O 与内存账本临界区以规避阻塞。",
+            "ownership_level": "AI_DELEGATED",
+            "focus_area": "general",
+            "required_exp_id": "EXP-03",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-PLAN003"
+            ]
+          },
+          {
+            "bullet_id": "B-UNLOCK-04",
+            "star_phase": "UNLOCK",
+            "text": "完成 EXP-04 后，可补充：实现基于原生 JS 与 SVG 的交互式可视化看板，完成接口异常降级态与前端输出转义安全加固。",
+            "ownership_level": "AI_DELEGATED",
+            "focus_area": "general",
+            "required_exp_id": "EXP-04",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-PLAN003"
+            ]
+          }
+        ],
+        "interview_redlines": [
+          "SQLite 数据库、Asyncio 并发、HTML/CSS/JS 交互界面、HTTP 服务端为 AI 辅助生成模块，面试中不可声称『独立从零手写』或『自主原创底层引擎』，应诚实说明为 AI 辅助实现并已通过微实验补齐底层原理。",
+          "项目未使用 Matplotlib 等数据可视化库，不可在简历或面试中提及相关图表能力。",
+          "不可虚构高并发指标（如 QPS、微服务集群、Redis/Kafka/Kubernetes 等），所有技术表述须与 verified_core_techs 一致。"
+        ],
+        "honesty_audit_passed": true,
+        "audit_checks": [
+          {
+            "check_name": "反无据技术与虚构指标门禁 (No Fabricated Tech/QPS)",
+            "passed": true,
+            "violation_code": null,
+            "detail": "通过：简历未出现任何代码库缺失技术或虚构高并发指标。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "check_name": "AI代劳模块诚实边界门禁 (No Overclaimed AI Delegation)",
+            "passed": true,
+            "violation_code": null,
+            "detail": "通过：当前可投递条目未将 AI 代写盲区包装为独立从零手写。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "check_name": "简历条目逐项证据绑定 (Bullet Evidence Anchoring)",
+            "passed": true,
+            "violation_code": null,
+            "detail": "通过：全部 4 条核心经历均绑定取证编号。",
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002"
+            ]
+          },
+          {
+            "check_name": "求职条件与岗位聚焦一致性 (Constraint & Focus Alignment)",
+            "passed": true,
+            "violation_code": null,
+            "detail": "通过：符合当前目标岗位聚焦与用户排除项约束。",
+            "evidence_ids": [
+              "E-CODE001"
+            ]
+          },
+          {
+            "check_name": "进阶解锁条目绑定微实验 (Micro-Experiment Unlock Binding)",
+            "passed": true,
+            "violation_code": null,
+            "detail": "通过：进阶储备条目均正确关联补全微实验编号。",
+            "evidence_ids": [
+              "E-CODE001"
+            ]
+          },
+          {
+            "check_name": "多格式美观简历产物生成 (HTML / DOCX / PDF Export)",
+            "passed": true,
+            "violation_code": null,
+            "detail": "通过：已生成 HTML (10442B)、DOCX (38472B)、PDF (144621B)。",
+            "evidence_ids": []
+          }
+        ],
+        "violation_codes": [],
+        "exported_files": {
+          "html": "D:\\云计算\\final\\viberesume\\runs\\exports\\ut_proj-agent-hub_v1_resume.html",
+          "docx": "D:\\云计算\\final\\viberesume\\runs\\exports\\ut_proj-agent-hub_v1_resume.docx",
+          "pdf": "D:\\云计算\\final\\viberesume\\runs\\exports\\ut_proj-agent-hub_v1_resume.pdf"
+        },
+        "editorial_summary": "本次修订严格依据项目实证数据：仅保留 verified_core_techs 中的 7 项已核实技术写入技术栈与技能摘要；将 SQLite、Asyncio、HTML/CSS/JS、HTTP 服务端明确标注为 AI 辅助模块并移入微实验解锁区；剔除未支持的 Matplotlib 可视化表述；honest_now_bullets 聚焦多智能体编排、证据账本 DAG 追溯、Pydantic 结构化输出与单元测试等真实代码事实，未添加任何虚构指标。",
+        "evidence_ids": [
+          "E-CODE001",
+          "E-LOG002",
+          "E-RES004",
+          "E-PLAN003"
+        ],
+        "claims": [
+          {
+            "category": "resume_package",
+            "epistemic_type": "FACT",
+            "statement": "简历产物 v1（目标岗位：AI Agent 应用开发工程师（校招/实习））：收录 4 条实证核心经历、4 条微实验解锁储备条目；6 项真实性门禁审计=通过，已落盘 HTML/DOCX/PDF 文件。",
+            "structured_data": {
+              "target_role": "ai_agent_engineer",
+              "honesty_audit_passed": true,
+              "violation_codes": [],
+              "exported_files": {
+                "html": "D:\\云计算\\final\\viberesume\\runs\\exports\\ut_proj-agent-hub_v1_resume.html",
+                "docx": "D:\\云计算\\final\\viberesume\\runs\\exports\\ut_proj-agent-hub_v1_resume.docx",
+                "pdf": "D:\\云计算\\final\\viberesume\\runs\\exports\\ut_proj-agent-hub_v1_resume.pdf"
+              }
+            },
+            "evidence_ids": [
+              "E-CODE001",
+              "E-LOG002",
+              "E-RES004",
+              "E-PLAN003"
+            ],
+            "depends_on_constraints": [
+              "target_role",
+              "exclude_frontend_emphasis",
+              "require_senior_production_proof"
+            ],
+            "depends_on_claims": [],
+            "critical": true
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1236,
+        "completion_tokens": 1226,
+        "total_tokens": 2462,
+        "llm_calls": 1,
+        "tool_calls": 4,
+        "elapsed_ms": 4873
+      }
+    }
+  ]
+}

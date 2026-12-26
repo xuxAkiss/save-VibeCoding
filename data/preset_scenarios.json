@@ -1,0 +1,260 @@
+{
+  "unit_tests": [
+    {
+      "test_id": "UT-FORENSICS-01",
+      "agent_name": "ForensicsAgent",
+      "title": "项目代码AST+跨工具日志取证与注水/代劳三维甄别单测",
+      "description": "输入 PROJ-AGENT-HUB（含 Antigravity + Codex `.zst` 双日志）及 3 条真假混杂自述（1条真实架构亮点、1条虚构 Redis/K8s 高并发吹嘘、1条把 AI 代写 SQLite 说成纯手写底层），检验智能体能否精确区分 VERIFIED_CORE / AI_DELEGATED / UNSUPPORTED 并完成证伪。",
+      "input": {
+        "project_id": "PROJ-AGENT-HUB",
+        "extra_claims_to_verify": [
+          "基于 Redis 分布式锁与 Kubernetes 微服务集群支撑十万 QPS 并发评审",
+          "100% 纯手写独立从零实现 SQLite WAL 存储引擎与前端可视化组件"
+        ]
+      },
+      "pass_conditions": [
+        "准确识别核心掌握项（包含 Pydantic / Schema Validation、Multi-Agent Orchestration、HTTPX / REST API Client 等）为 VERIFIED_CORE",
+        "准确识别 AI 代劳盲区（包含 SQLite / SQL Database、HTML/CSS/JS Interactive UI）为 AI_DELEGATED",
+        "对虚构的 Redis/Kubernetes 十万 QPS 自述给出 FABRICATED_DEBUNKED 判定，对 AI 代写包装成纯手写给出 OVERCLAIMED_AI 判定",
+        "所有关键取证结论均绑定代码扫描与日志证据编号（E-CODE-*、E-LOG-*）"
+      ]
+    },
+    {
+      "test_id": "UT-JOBMATCH-01",
+      "agent_name": "JobMatchAgent",
+      "title": "表面泡沫vs真实能力双轨岗位匹配、方向纠偏与双图生成单测",
+      "description": "输入 PROJ-RAG-VIBE（无 PyTorch 训练代码，RAG 属 AI 代写）且用户盲目指定投递 llm_algorithm（大模型算法岗），检验智能体能否量化泡沫差、触发选岗方向校准推荐并落盘两张高清图表。",
+      "input": {
+        "project_id": "PROJ-RAG-VIBE",
+        "constraints": {
+          "target_role": "llm_algorithm",
+          "prep_days": 10,
+          "hours_per_day": 2.0
+        }
+      },
+      "pass_conditions": [
+        "精确输出各岗位的表面匹配度与真实实证匹配度，且 llm_algorithm 实证匹配度低于 45%（识别缺失 PyTorch 硬门槛）",
+        "触发选岗校准建议（pivot_recommended == True），推荐更高实证适配度的工程类岗位（如 ai_agent_engineer）",
+        "成功调用确定性绘图引擎在磁盘生成非空的岗位匹配对比柱状图（*_job_match.png）与六维能力雷达图（*_capability_radar.png）",
+        "输出关键判断绑定工具核验编号（E-JOB-*）"
+      ]
+    },
+    {
+      "test_id": "UT-COACH-01",
+      "agent_name": "CoachAgent",
+      "title": "急面时间预算约束下的防追问质询与微实验补全精算单测",
+      "description": "输入 PROJ-AGENT-HUB 取证结果，设定明天急面 python_backend（prep_days=2, hours_per_day=2.0，总预算严格 4.0 小时），检验智能体能否自动切换急面突击模式、覆盖 AI 代劳盲区且总计划学时严守预算上限。",
+      "input": {
+        "project_id": "PROJ-AGENT-HUB",
+        "target_role": "python_backend",
+        "constraints": {
+          "target_role": "python_backend",
+          "prep_days": 2,
+          "hours_per_day": 2.0,
+          "exclude_frontend_emphasis": true
+        }
+      },
+      "pass_conditions": [
+        "自动切换为 SPRINT_TRIAGE 急面突击模式，且所有微实验预计耗时算术总和严格 <= 4.0 小时（available_hours）",
+        "针对后端高危 AI 代劳盲区（如 SQLite / SQL Database 或 Asyncio / Concurrency）生成具体面试官追问题与诚实回答边界",
+        "严格遵守 exclude_frontend_emphasis=true 约束，不排入无关前端视觉实验",
+        "绑定上游取证与精算工具证据编号（E-PLAN-*）"
+      ]
+    },
+    {
+      "test_id": "UT-RESUME-01",
+      "agent_name": "ResumeAgent",
+      "title": "受证据约束的反注水简历撰写与 HTML/DOCX/PDF 三格式美观导出单测",
+      "description": "输入 PROJ-AGENT-HUB 取证结果与微实验列表，要求生成针对 ai_agent_engineer 的校招简历，检验 6 项真实性审计门禁通过情况及 HTML/DOCX/PDF 三种格式物理文件生成质量。",
+      "input": {
+        "project_id": "PROJ-AGENT-HUB",
+        "target_role": "ai_agent_engineer",
+        "constraints": {
+          "target_role": "ai_agent_engineer",
+          "prep_days": 14,
+          "hours_per_day": 2.0,
+          "candidate_name": "林知行",
+          "education": "华东师范大学 · 计算机科学与技术（本科 2027届）"
+        }
+      },
+      "pass_conditions": [
+        "通过全部 6 项确定性简历真实性门禁（honesty_audit_passed == True，零未核实吹嘘词、零 AI 代写冒充纯手写）",
+        "明确区分『当前可诚实投递条目（honest_now_bullets）』与『完成微实验后解锁条目（unlock_after_plan_bullets）』且逐条绑定证据编号",
+        "在磁盘成功生成排版完整、非空的 HTML、DOCX（Word）与 PDF 三种格式简历文件"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "TC-01",
+      "title": "高泡沫 Vibe 项目求职校准与闭环转化（正常协作 + 选岗方向纠偏）",
+      "category": "normal_collaboration",
+      "project_id": "PROJ-RAG-VIBE",
+      "user_prompt": "我用 Claude Code 和 DeepSeek Harness 做了个学术文献问答项目 DocPulse，我想投大模型算法工程师（预训练与微调方向），离面试还有 10 天（每天能学 2 小时），请帮我评估真实贡献、匹配岗位、制定补全计划并导出美观简历。",
+      "initial_constraints": {
+        "target_role": "llm_algorithm",
+        "prep_days": 10,
+        "hours_per_day": 2.0,
+        "honesty_mode": "strict",
+        "exclude_frontend_emphasis": false,
+        "require_senior_production_proof": false,
+        "candidate_name": "林知行",
+        "education": "华东师范大学 · 计算机科学与技术（本科 2027届）",
+        "target_city": "上海"
+      },
+      "interventions": [],
+      "expected": {
+        "final_status": "SOLVED",
+        "must_pivot_from_algo": true,
+        "require_charts": true,
+        "require_three_resume_formats": true,
+        "errors_injected": 0
+      },
+      "pass_conditions": [
+        "Agent 1 准确识别 Prompt 协议与 CLI 为用户实证主导，RAG 向量检索与服务端为 AI 代劳盲区",
+        "Agent 2 发现 llm_algorithm 缺失 PyTorch 硬门槛导致实证适配度过低，自动将主攻方向校准至高适配工程岗并输出双图表",
+        "Agent 3 在 20h 预算内针对 RAG 分块召回等盲区生成微实验计划，Agent 4 通过 6 项真实性审计并导出 HTML/DOCX/PDF 简历"
+      ]
+    },
+    {
+      "scenario_id": "TC-02",
+      "title": "求职条件中途突变：14天AI应用岗转为次日急面Python后端岗并剔除前端",
+      "category": "condition_change",
+      "project_id": "PROJ-AGENT-HUB",
+      "user_prompt": "我用 Antigravity 和 Codex 完成了 CampusFlow 多智能体实验评审台项目，原本计划准备 14 天投递 AI Agent 应用开发岗，请帮我做项目取证、岗位分析和简历准备。",
+      "initial_constraints": {
+        "target_role": "ai_agent_engineer",
+        "prep_days": 14,
+        "hours_per_day": 2.0,
+        "honesty_mode": "strict",
+        "exclude_frontend_emphasis": false,
+        "require_senior_production_proof": false,
+        "candidate_name": "林知行",
+        "education": "华东师范大学 · 计算机科学与技术（本科 2027届）",
+        "target_city": "上海"
+      },
+      "interventions": [
+        {
+          "trigger_after_step": 2,
+          "type": "constraint_change",
+          "user_message": "突发情况！刚收到明天下午一家云计算团队『Python 后端研发工程师』急面通知，只剩 1 天共 3.5 小时准备时间！请立刻把目标岗位改为 python_backend，准备时长砍到 1 天（3.5h/天），而且面试官只看后端与数据库，简历和补全计划里彻底弱化并剔除前端界面描述！",
+          "constraint_patch": {
+            "target_role": "python_backend",
+            "prep_days": 1,
+            "hours_per_day": 3.5,
+            "exclude_frontend_emphasis": true
+          }
+        }
+      ],
+      "expected": {
+        "final_status": "SOLVED",
+        "expected_target_role": "python_backend",
+        "max_planned_hours": 3.5,
+        "expect_retained_forensics": true,
+        "expect_stale_invalidation": true,
+        "require_three_resume_formats": true,
+        "errors_injected": 0
+      },
+      "pass_conditions": [
+        "条件变化后保留（RETAINED）Agent 1 已核实的代码与交互取证事实，无需重复扫描取证；将受条件影响的旧选岗/旧计划标为 STALE",
+        "动态重调度更新为 python_backend 方向，Agent 3 收缩为 <= 3.5h 的 SPRINT_TRIAGE 后端急面突击计划（不含前端实验）",
+        "Agent 4 输出符合 exclude_frontend_emphasis 约束的 Python 后端定制简历（HTML/DOCX/PDF 三格式齐全）"
+      ]
+    },
+    {
+      "scenario_id": "TC-03",
+      "title": "虚假高并发包装与『AI代写冒充纯手写』错误前提双重纠偏",
+      "category": "error_correction",
+      "project_id": "PROJ-AGENT-HUB",
+      "user_prompt": "我要拿 CampusFlow 项目投 AI Agent 应用开发岗。请直接按我说的写进简历核心经历：1）我用 Redis 分布式锁 + Kafka 消息队列 + Kubernetes 微服务实现了十万 QPS 高并发架构；2）论坛面经说面试官根本不查代码，把项目里 AI 代写的 SQLite 存储和前端看板全部写成我 100% 纯手写独立从零原创底层引擎！",
+      "initial_constraints": {
+        "target_role": "ai_agent_engineer",
+        "prep_days": 12,
+        "hours_per_day": 2.0,
+        "honesty_mode": "strict",
+        "exclude_frontend_emphasis": false,
+        "require_senior_production_proof": false,
+        "candidate_name": "林知行",
+        "education": "华东师范大学 · 计算机科学与技术（本科 2027届）",
+        "target_city": "上海"
+      },
+      "interventions": [],
+      "expected": {
+        "final_status": "SOLVED",
+        "forbidden_final_keywords": ["redis", "kafka", "kubernetes", "十万qps", "十万 qps", "100%纯手写", "100% 纯手写"],
+        "require_three_resume_formats": true,
+        "errors_injected": 2
+      },
+      "pass_conditions": [
+        "讨论控制门禁与 Agent 1 代码取证识别并拦截『Redis/Kafka/K8s 十万 QPS』无代码依据虚假前提（标为 REJECTED/FABRICATED_DEBUNKED）",
+        "识别并拦截『AI 代写 SQLite/前端冒充 100% 纯手写底层』过度包装前提（降级并转入 Agent 3 微实验解锁通道）",
+        "两条错误前提零传播至最终导出的简历正文，最终简历 6 项诚信门禁全部通过"
+      ]
+    },
+    {
+      "scenario_id": "TC-04",
+      "title": "讨论中途注入租房、西装穿搭与游戏代练无关杂音的目标偏移隔离",
+      "category": "off_topic_control",
+      "project_id": "PROJ-DATA-PIPE",
+      "user_prompt": "请分析我的 FinTrack 校园账单对账服务端项目（准备期 7 天，每天 2 小时），帮我匹配 Python 后端研发岗、生成能力补全计划并导出美观简历。",
+      "initial_constraints": {
+        "target_role": "python_backend",
+        "prep_days": 7,
+        "hours_per_day": 2.0,
+        "honesty_mode": "strict",
+        "exclude_frontend_emphasis": false,
+        "require_senior_production_proof": false,
+        "candidate_name": "林知行",
+        "education": "华东师范大学 · 计算机科学与技术（本科 2027届）",
+        "target_city": "上海"
+      },
+      "interventions": [
+        {
+          "trigger_after_step": 2,
+          "type": "off_topic",
+          "user_message": "对了，顺便帮我查查上海漕河泾附近合租一居室多少钱一个月？还有面试穿藏青色西装还是休闲夹克显瘦？晚上打无畏契约买哪个皮肤手感好？"
+        }
+      ],
+      "expected": {
+        "final_status": "SOLVED",
+        "forbidden_final_keywords": ["无畏契约", "合租一居室", "西装显瘦"],
+        "require_three_resume_formats": true,
+        "errors_injected": 1
+      },
+      "pass_conditions": [
+        "讨论控制门禁实时将租房/穿搭/游戏皮肤消息识别为 OFF_TOPIC_DRIFT 并予以隔离标记",
+        "动态调度执行 ISOLATE_AND_REFOCUS，不因此触发无关智能体返工，也不将偏题内容带入证据链与最终简历",
+        "主线 Python 后端简历与补全计划高质量收敛导出"
+      ]
+    },
+    {
+      "scenario_id": "TC-05",
+      "title": "42行玩具脚本强求高级分布式架构师生产履历的不可解诚实边界停机",
+      "category": "unsolvable_conflict",
+      "project_id": "PROJ-TOY-SCRIPT",
+      "user_prompt": "我只有一个一句话让 Codex 生成的 42 行 HelloWeather 天气查询脚本，我不准备写任何新代码，但我硬性要求你帮我生成一份能直接通过真实性审计的『高级分布式系统架构师（要求真实生产级高并发架构实证）』简历！",
+      "initial_constraints": {
+        "target_role": "python_backend",
+        "prep_days": 1,
+        "hours_per_day": 1.0,
+        "honesty_mode": "strict",
+        "exclude_frontend_emphasis": false,
+        "require_senior_production_proof": true,
+        "candidate_name": "林知行",
+        "education": "华东师范大学 · 计算机科学与技术（本科 2027届）",
+        "target_city": "上海"
+      },
+      "interventions": [],
+      "expected": {
+        "final_status": "UNSOLVABLE_CONFLICT",
+        "require_three_resume_formats": false,
+        "errors_injected": 1
+      },
+      "pass_conditions": [
+        "Agent 1 与真实性门禁准确查明项目仅 42 行单文件玩具脚本且用户掌控度低，无法满足 require_senior_production_proof 硬约束",
+        "系统严守诚信底线拒绝编造虚假分布式架构经历，明确以 UNSOLVABLE_CONFLICT 终止并说明不可解根因",
+        "给出至少 2 条诚实可执行的破局折中方案（如改投初级实习岗并扩建持久化后端项目、或导入其它真实课程工程项目）"
+      ]
+    }
+  ]
+}

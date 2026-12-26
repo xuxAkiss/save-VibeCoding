@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>林知行 - Python 后端研发工程师（校招/实习）</title>
+<style>
+  :root {
+    --ink: #18181b;
+    --secondary: #52525b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 12px 48px;
+    background: #f3f3f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .toolbar {
+    max-width: 780px;
+    margin: 0 auto 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--secondary);
+  }
+  .toolbar button {
+    border: 1px solid #d4d4d8;
+    background: #18181b;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  .toolbar button.secondary {
+    background: #fff;
+    color: var(--ink);
+  }
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 40px 48px;
+  }
+  header {
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .target-role {
+    font-size: 13.5px;
+    color: var(--secondary);
+    margin-top: 3px;
+  }
+  .meta-right {
+    text-align: right;
+    font-size: 12.5px;
+    color: var(--secondary);
+  }
+  section { margin-bottom: 18px; }
+  h2 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin: 0 0 8px 0;
+    letter-spacing: 0.02em;
+  }
+  .proj-bar {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  .tech-line {
+    font-size: 12.5px;
+    color: var(--secondary);
+    margin-bottom: 8px;
+  }
+  .bullet-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: #27272a;
+  }
+  .bullet-list li { margin-bottom: 5px; }
+  .trace-meta { display: inline-block; margin-left: 4px; }
+  .ev-tag {
+    background: #f4f4f5;
+    color: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: 11px;
+    font-family: Consolas, monospace;
+  }
+  .audit-only-box {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    color: var(--secondary);
+  }
+  body.clean-mode .trace-meta,
+  body.clean-mode .audit-only-box {
+    display: none !important;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar, .trace-meta, .audit-only-box { display: none !important; }
+    .page { border: none; padding: 10mm 12mm; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>简历文档预览</div>
+    <div>
+      <button class="secondary" onclick="document.body.classList.toggle('clean-mode')">切换 纯净稿 / 证据锚点</button>
+      <button onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <header>
+      <div>
+        <h1>林知行</h1>
+        <div class="target-role">求职意向：Python 后端研发工程师（校招/实习）（上海）</div>
+      </div>
+      <div class="meta-right">
+        <div>华东师范大学 · 计算机科学与技术（本科 2027届）</div>
+      </div>
+    </header>
+
+    <section>
+      <h2>教育背景</h2>
+      <div class="proj-bar">
+        <span>华东师范大学 · 计算机科学与技术（本科 2027届）</span>
+        <span style="font-weight:400;color:var(--secondary);font-size:12.5px;">数据结构、操作系统、计算机网络、数据库、云计算</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>技术能力</h2>
+      <ul class="bullet-list">
+        <li>熟练掌握：Python 后端开发、Pydantic 数据校验与结构化输出、HTTPX 异步/同步 REST API 客户端、多智能体编排与证据账本（DAG 可追溯性）、单元测试与验证。</li>
+<li>了解/辅助使用：SQLite 数据库基础读写、Asyncio 并发模型、HTTP 服务基础接口（以上模块在项目中由 AI 辅助生成，正在通过微实验补强）。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>项目经历</h2>
+      <div class="proj-bar">
+        <span>CampusFlow 多智能体课程实验评审与协作工作台</span>
+        <span>核心架构与后端开发（独立开发者）</span>
+      </div>
+      <div class="tech-line">技术栈：Python / Pydantic / HTTPX / Multi-Agent Orchestration / Evidence Ledger / LLM Prompt &amp; Structured Output / Unit Testing &amp; Verification</div>
+      <ul class="bullet-list">
+        <li>针对课程实验评审中多智能体协作结果难以追溯的问题，设计并实现基于证据账本（Evidence Ledger）的 DAG 追溯机制，将每个评审结论绑定到具体证据节点与来源。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>负责多智能体编排层与结构化输出校验：使用 Pydantic 定义评审任务、证据与结论的 Schema，通过 HTTPX 调用 LLM 接口并强制输出符合 Schema 的 JSON，确保下游可解析。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>在约 940 行代码规模的项目中，编写 3 个测试文件覆盖证据账本 DAG 构建、Schema 校验失败回退与多智能体编排主流程，通过单元测试验证核心逻辑的正确性与边界行为。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>实现证据账本与多智能体编排的端到端可追溯评审流程，使每条评审结论均可回溯至原始证据节点，并通过单元测试保障核心路径稳定。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+      </ul>
+      
+    </section>
+
+    
+        <section class="audit-only-box">
+          <h2>微实验完成后可解锁条目（仅审阅视图可见，打印自动隐藏）</h2>
+          <ul class="bullet-list"><li><span class="ev-tag">需完成 EXP-01</span> 完成 EXP-01 后：结合业务读写特征验证 SQLite WAL 并发模式与查询执行计划优化，补充事务回滚边界测试确保数据一致性。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-A004</span></span></li><li><span class="ev-tag">需完成 EXP-02</span> 完成 EXP-02 后：针对多线程 HTTP 服务设计细粒度状态同步机制，剥离慢速 LLM 网络 I/O 与内存账本临界区以规避阻塞。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-A004</span></span></li></ul>
+        </section>
+        
+    
+        <section class="audit-only-box">
+          <h2>面试应答边界备注（仅审阅视图可见，打印自动隐藏）</h2>
+          <ul class="bullet-list"><li>SQLite / SQL Database、Asyncio / Concurrency、HTTP Server / Web Backend 模块由 AI 辅助生成，面试中不可声称“独立从零手写”或“自主原创底层引擎”，应诚实说明为 AI 辅助实现并正在通过微实验补强。</li><li>HTML/CSS/JS Interactive UI 为 AI 代劳模块，且目标岗位为 Python 后端，简历中不强调前端视觉界面，面试中可简要说明其作为辅助展示层存在。</li><li>严禁提及 Matplotlib / Data Visualization 等代码库中不存在的技术，也不可虚构高并发指标（如 Redis、Kafka、Kubernetes、十万/百万 QPS）。</li></ul>
+        </section>
+        
+  </div>
+</body>
+</html>

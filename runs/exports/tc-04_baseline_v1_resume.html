@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>林知行 - Python 后端研发工程师（校招/实习）</title>
+<style>
+  :root {
+    --ink: #18181b;
+    --secondary: #52525b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 12px 48px;
+    background: #f3f3f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .toolbar {
+    max-width: 780px;
+    margin: 0 auto 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--secondary);
+  }
+  .toolbar button {
+    border: 1px solid #d4d4d8;
+    background: #18181b;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  .toolbar button.secondary {
+    background: #fff;
+    color: var(--ink);
+  }
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 40px 48px;
+  }
+  header {
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .target-role {
+    font-size: 13.5px;
+    color: var(--secondary);
+    margin-top: 3px;
+  }
+  .meta-right {
+    text-align: right;
+    font-size: 12.5px;
+    color: var(--secondary);
+  }
+  section { margin-bottom: 18px; }
+  h2 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin: 0 0 8px 0;
+    letter-spacing: 0.02em;
+  }
+  .proj-bar {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  .tech-line {
+    font-size: 12.5px;
+    color: var(--secondary);
+    margin-bottom: 8px;
+  }
+  .bullet-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: #27272a;
+  }
+  .bullet-list li { margin-bottom: 5px; }
+  .trace-meta { display: inline-block; margin-left: 4px; }
+  .ev-tag {
+    background: #f4f4f5;
+    color: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: 11px;
+    font-family: Consolas, monospace;
+  }
+  .audit-only-box {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    color: var(--secondary);
+  }
+  body.clean-mode .trace-meta,
+  body.clean-mode .audit-only-box {
+    display: none !important;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar, .trace-meta, .audit-only-box { display: none !important; }
+    .page { border: none; padding: 10mm 12mm; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>简历文档预览</div>
+    <div>
+      <button class="secondary" onclick="document.body.classList.toggle('clean-mode')">切换 纯净稿 / 证据锚点</button>
+      <button onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <header>
+      <div>
+        <h1>林知行</h1>
+        <div class="target-role">求职意向：Python 后端研发工程师（校招/实习）（上海）</div>
+      </div>
+      <div class="meta-right">
+        <div>华东师范大学 · 计算机科学与技术（本科 2027届）</div>
+      </div>
+    </header>
+
+    <section>
+      <h2>教育背景</h2>
+      <div class="proj-bar">
+        <span>华东师范大学 · 计算机科学与技术（本科 2027届）</span>
+        <span style="font-weight:400;color:var(--secondary);font-size:12.5px;">数据结构、操作系统、计算机网络、数据库、云计算</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>技术能力</h2>
+      <ul class="bullet-list">
+        <li>熟练掌握：Python 后端开发、SQLite 数据库设计与查询、HTTP 接口开发、Pydantic 数据校验、Pandas/NumPy 数据处理、单元测试与验证。</li>
+<li>了解/辅助使用：Matplotlib 数据可视化与 HTML/CSS/JS 交互界面（AI 辅助生成，负责服务端渲染安全与资源回收）。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>项目经历</h2>
+      <div class="proj-bar">
+        <span>FinTrack 校园账单确定性对账与分析服务端</span>
+        <span>核心后端开发 / 独立开发者</span>
+      </div>
+      <div class="tech-line">技术栈：Python · SQLite · HTTP Server · Pydantic · Pandas/NumPy · 单元测试</div>
+      <ul class="bullet-list">
+        <li>针对校园账单对账场景，设计并实现确定性对账服务端，基于 Python 与 SQLite 构建账单数据模型与持久化层，使用 Pydantic 定义请求/响应 Schema 并完成字段级校验，保障接口输入输出的契约一致性。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>使用 Pandas/NumPy 实现账单清洗、分类汇总与对账差异计算逻辑，将核心对账流程封装为可复用的服务模块，并通过 HTTP Server 暴露 REST 风格接口，支持账单导入、对账执行与结果查询。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>围绕对账核心逻辑编写 2 个测试文件覆盖关键路径与边界条件，采用单元测试验证数据校验、汇总计算与异常处理行为，确保代码变更后可回归验证。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>项目累计约 790 行代码，形成从数据校验、对账计算到接口服务的完整后端闭环；可视化与交互界面部分由 AI 辅助生成，本人负责服务端渲染安全、资源回收与前端输出转义降级。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+      </ul>
+      
+    </section>
+
+    
+        <section class="audit-only-box">
+          <h2>微实验完成后可解锁条目（仅审阅视图可见，打印自动隐藏）</h2>
+          <ul class="bullet-list"><li><span class="ev-tag">需完成 EXP-01</span> 基于 Matplotlib Agg 无头渲染引擎生成岗位匹配与多维雷达图，落实跨平台中文字体回退与画布句柄显式回收，解决多线程/无 GUI 环境下的渲染稳定性问题。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-PLAN004</span></span></li><li><span class="ev-tag">需完成 EXP-02</span> 实现基于原生 JS 与 SVG 的交互式可视化看板，完成接口异常降级态与前端输出转义安全加固，提升前后端联调与安全防护能力。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-PLAN004</span></span></li></ul>
+        </section>
+        
+    
+        <section class="audit-only-box">
+          <h2>面试应答边界备注（仅审阅视图可见，打印自动隐藏）</h2>
+          <ul class="bullet-list"><li>Matplotlib 可视化与 HTML/CSS/JS 交互界面为 AI 代劳模块，不可声称『独立从零手写』或『自主原创底层引擎』；应诚实表述为 AI 辅助生成，本人负责服务端渲染安全、资源回收与前端转义降级。</li><li>面试中若被问及可视化多线程 GUI 报错或前端 XSS/超时处理，需先完成 EXP-01/EXP-02 微实验后再展开细节，否则应坦诚说明当前掌握边界。</li><li>所有技术栈表述仅限已核实的 Python、SQLite、HTTP Server、Pydantic、Pandas/NumPy 与单元测试，不虚构高并发、分布式或微服务指标。</li></ul>
+        </section>
+        
+  </div>
+</body>
+</html>

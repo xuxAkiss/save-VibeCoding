@@ -1,0 +1,3670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibeResume Workbench</title>
+<style>
+  :root {
+    --sidebar-bg: #f6f6f7;
+    --sidebar-hover: #ededf0;
+    --sidebar-active: #e4e4e8;
+    --surface: #ffffff;
+    --surface-subtle: #fafafa;
+    --canvas-muted: #f3f3f5;
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --ink: #18181b;
+    --ink-secondary: #52525b;
+    --ink-muted: #71717a;
+    --accent: #18181b;
+    --blue-line: #2563eb;
+    --ok: #0f766e;
+    --warn: #b45309;
+    --err: #b91c1c;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* App Shell */
+  .app-shell {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Left Sidebar (Harness Style) */
+  .sidebar {
+    width: 256px;
+    flex-shrink: 0;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  .brand-bar {
+    height: 48px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .model-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: #ececef;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .nav-group {
+    padding: 10px 8px 8px;
+  }
+  .section-caption {
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    letter-spacing: 0.02em;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    margin-bottom: 1px;
+  }
+  .nav-item:hover {
+    background: var(--sidebar-hover);
+    color: var(--ink);
+  }
+  .nav-item.active {
+    background: var(--sidebar-active);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .nav-item svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 2px 10px 6px;
+  }
+
+  /* Discovered Workspaces List in Sidebar */
+  .workspaces-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 8px 14px;
+  }
+  .ws-item {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 6px 9px;
+    border-radius: 6px;
+    text-align: left;
+    cursor: pointer;
+    margin-bottom: 2px;
+    color: var(--ink-secondary);
+    font-family: inherit;
+  }
+  .ws-item:hover {
+    background: var(--sidebar-hover);
+    color: var(--ink);
+  }
+  .ws-item.active {
+    background: var(--sidebar-active);
+    color: var(--ink);
+  }
+  .ws-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 6px;
+  }
+  .ws-name {
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ws-item.active .ws-name { font-weight: 600; }
+  .ws-meta {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-family: var(--mono);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .icon-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .icon-btn:hover {
+    background: var(--sidebar-hover);
+    color: var(--ink);
+  }
+
+  /* Main Stage */
+  .main-stage {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+  }
+
+  .stage-header {
+    height: 48px;
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .bc-root { color: var(--ink-muted); font-size: 12.5px; }
+  .bc-sep { color: var(--border-strong); }
+  .bc-current {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .status-inline {
+    font-size: 12px;
+    color: var(--ink-muted);
+    max-width: 340px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-inline.busy { color: var(--blue-line); font-weight: 500; }
+
+  /* Buttons & Inputs */
+  .btn {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .btn:hover { background: #f4f4f5; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--ink);
+    color: #ffffff;
+    border-color: var(--ink);
+  }
+  .btn-primary:hover { background: #27272a; }
+
+  select, input[type="text"], input[type="number"], textarea {
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 12.5px;
+    font-family: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    outline: none;
+  }
+  select:focus, input:focus, textarea:focus {
+    border-color: var(--ink);
+  }
+  textarea.code-area {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: #f1f1f3;
+    padding: 2px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .segmented button {
+    border: none;
+    background: transparent;
+    padding: 3px 10px;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--ink-secondary);
+    font-family: inherit;
+  }
+  .segmented button.active {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  /* View Containers */
+  .stage-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .view-pane { display: none; height: 100%; }
+  .view-pane.active { display: block; }
+  .view-pane.split-flex.active { display: flex; overflow: hidden; }
+
+  /* Subtle Tags & Dots */
+  .mono-chip {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-secondary);
+    background: #f4f4f5;
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin: 1px 4px 1px 0;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .dot-ok { background: var(--ok); }
+  .dot-warn { background: var(--warn); }
+  .dot-err { background: var(--err); }
+  .dot-muted { background: #a1a1aa; }
+
+  /* View 1: Project Overview & 6D Charts */
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+  .metric-cell {
+    padding: 14px 20px;
+    border-right: 1px solid var(--border);
+  }
+  .metric-cell:last-child { border-right: none; }
+  .metric-label { font-size: 11.5px; color: var(--ink-muted); }
+  .metric-val {
+    font-size: 19px;
+    font-weight: 600;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .metric-sub { font-size: 11.5px; color: var(--ink-secondary); margin-top: 2px; }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: minmax(350px, 405px) minmax(0, 1fr);
+    min-height: calc(100% - 83px);
+  }
+  .overview-col-left {
+    border-right: 1px solid var(--border);
+    padding: 16px 18px;
+    min-width: 0;
+  }
+  .overview-col-right {
+    padding: 16px 20px;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+  .pane-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Job Ranking Rows */
+  .job-row {
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-bottom: 1px solid #f1f1f3;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 2px;
+  }
+  .job-row:hover { background: var(--surface-subtle); }
+  .job-row.selected {
+    background: #f4f4f6;
+    border-color: var(--border-strong);
+  }
+  .job-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 5px;
+  }
+  .bar-track {
+    height: 5px;
+    background: #ececef;
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-surface {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: #cbd5e1;
+    border-radius: 3px;
+  }
+  .bar-honest {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: var(--ink);
+    border-radius: 3px;
+  }
+
+  /* Clean Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: var(--surface-subtle);
+  }
+
+  /* View 2: Harness Thread Group Chat */
+  .thread-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .thread-toolbar {
+    padding: 9px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .thread-stream {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 24px;
+  }
+  .turn-item {
+    max-width: 820px;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #f1f1f3;
+  }
+  .turn-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 12px;
+  }
+  .turn-author { font-weight: 600; color: var(--ink); }
+  .turn-step { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
+  .turn-body {
+    color: #27272a;
+    font-size: 13px;
+    line-height: 1.62;
+    white-space: pre-wrap;
+  }
+  .turn-composer {
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    background: var(--surface-subtle);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .inspector-aside {
+    width: 288px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--border);
+    background: var(--surface-subtle);
+    overflow-y: auto;
+    padding: 14px 14px;
+  }
+  .route-step {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+
+  /* View 4: A4 Resume Paper Studio */
+  .paper-canvas {
+    flex: 1;
+    background: var(--canvas-muted);
+    overflow-y: auto;
+    padding: 20px 24px 40px;
+  }
+  .paper-toolbar {
+    max-width: 760px;
+    margin: 0 auto 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .a4-sheet {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 38px 46px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .a4-header {
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .a4-sec-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin: 16px 0 8px;
+    color: var(--ink);
+  }
+
+  /* Slide-over JD Drawer */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.22);
+    z-index: 50;
+    justify-content: flex-end;
+  }
+  .modal-backdrop.open { display: flex; }
+  .drawer-panel {
+    width: 480px;
+    max-width: 92vw;
+    height: 100%;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .coach-control-bar .mono-chip {
+    max-width: none;
+  }
+  .coach-control-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    margin-bottom: 14px;
+  }
+  .exp-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+    background: var(--surface);
+  }
+  .exp-card.unlocked {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+  .step-check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+  .step-check-row input[type="checkbox"] {
+    margin-top: 3px;
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+  .step-check-row.done span {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+  .eval-card {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    font-size: 12.5px;
+  }
+  .ws-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    background: var(--surface);
+  }
+  .ws-check-item:hover { background: var(--surface-subtle); }
+
+  /* Compact Skill-Gap Square Matrix & Inline Expansion Drawer */
+  .skill-matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+    grid-auto-flow: row dense;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .skill-tile {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 11px 13px;
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 122px;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .skill-tile:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-subtle);
+  }
+  .skill-tile.expanded {
+    border-color: var(--ink);
+    background: #f4f4f6;
+  }
+  .skill-tile.unlocked-tile {
+    background: var(--surface-subtle);
+    border-style: dashed;
+  }
+  .skill-expand-drawer {
+    grid-column: 1 / -1;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 16px 18px;
+    margin: 2px 0 6px;
+  }
+
+  /* Glass-Box Multi-Agent Transparency, Pipeline Strip & Confrontation Diff Cards */
+  .pipeline-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #f9f9fb;
+  }
+  .pipe-node {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    background: var(--surface);
+    font-size: 11.5px;
+    min-width: 0;
+  }
+  .pipe-node.state-verified { border-color: #a1a1aa; }
+  .pipe-node.state-retained { border-color: var(--ok); background: #f0fdfa; }
+  .pipe-node.state-conflict { border-color: var(--err); background: #fef2f2; }
+  .pipe-node.state-pivot { border-color: var(--warn); background: #fffbeb; }
+
+  .inline-route-banner {
+    max-width: 880px;
+    margin: 0 0 10px 0;
+    padding: 6px 11px;
+    border: 1px dashed var(--border-strong);
+    border-left: 3px solid var(--ink);
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+  }
+  .inline-route-banner.route-challenge {
+    border-left-color: var(--err);
+    background: #fff8f8;
+  }
+  .inline-route-banner.route-replan {
+    border-left-color: var(--ok);
+    background: #f4fbf9;
+  }
+
+  .glass-box-card {
+    margin-top: 9px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    font-size: 12px;
+  }
+  .glass-box-card.confront-reject {
+    border-color: #fca5a5;
+    background: #fef2f2;
+  }
+  .glass-box-card.confront-pivot {
+    border-color: #fcd34d;
+    background: #fffbeb;
+  }
+  .diff-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .diff-col-bad {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    border-radius: 6px;
+    padding: 9px 11px;
+  }
+  .diff-col-good {
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    border-radius: 6px;
+    padding: 9px 11px;
+  }
+  .rubric-bar {
+    padding: 6px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .clickable-chip {
+    cursor: pointer;
+  }
+  .clickable-chip:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- LEFT SIDEBAR: Navigation + Discovered AI Tool Projects -->
+  <aside class="sidebar">
+    <div class="brand-bar">
+      <div class="brand-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 5h16v14H4z" /><path d="M9 5v14" /><path d="M13 10h4" /><path d="M13 14h3" />
+        </svg>
+        <span>VibeResume</span>
+      </div>
+      <span class="model-tag" id="sidebarModelTag">ecnu-max</span>
+    </div>
+
+    <div class="nav-group">
+      <div class="section-caption">视图导航</div>
+      <button class="nav-item active" data-view="overview" onclick="switchView('overview')">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>项目画像与六维图</span>
+      </button>
+      <button class="nav-item" data-view="session" onclick="switchView('session')">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>多智能体群聊协作</span>
+      </button>
+      <button class="nav-item" data-view="coaching" onclick="switchView('coaching')">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>能力补全与微实验</span>
+      </button>
+      <button class="nav-item" data-view="study" onclick="switchView('study')">
+        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>微实验 AI 伴学室</span>
+      </button>
+      <button class="nav-item" data-view="resume" onclick="switchView('resume')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
+        <span>简历成品与证据溯源</span>
+      </button>
+      <button class="nav-item" data-view="lab" onclick="switchView('lab')">
+        <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span>单项抽测与对照评测</span>
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="section-caption" style="padding: 4px 16px 6px;">
+      <span>扫描发现的 AI 工具项目</span>
+      <button class="icon-btn" title="重新扫描本机 Claude / Codex / DeepSeek Harness / Antigravity" onclick="refreshWorkspaces()">↻</button>
+    </div>
+
+    <div class="workspaces-scroll" id="sidebarWorkspaces">
+      <div style="padding:8px;color:var(--ink-muted);font-size:12px;">正在扫描工作区...</div>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN STAGE -->
+  <main class="main-stage">
+    <header class="stage-header">
+      <div class="breadcrumb">
+        <span class="bc-root">工作区</span>
+        <span class="bc-sep">/</span>
+        <span class="bc-current" id="headerProjectName">加载中...</span>
+        <span id="headerToolChips"></span>
+      </div>
+      <div class="header-actions">
+        <span class="status-inline" id="headerStatus">就绪</span>
+        <button class="btn" onclick="openJdDrawer()">求职信息 / 粘贴 JD</button>
+        <button class="btn btn-primary" id="btnStartCollab" onclick="triggerGroupChatForActiveProject()">发起群聊生成简历</button>
+      </div>
+    </header>
+
+    <div class="stage-body">
+      <!-- VIEW 1: PROJECT OVERVIEW & 6D CAPABILITY CHARTS -->
+      <section id="view-overview" class="view-pane active">
+        <div class="metrics-strip" id="overviewMetrics"></div>
+        <div class="overview-grid">
+          <div class="overview-col-left">
+            <div class="pane-title">
+              <span>六维技术能力实证雷达</span>
+              <span style="font-size:11.5px;font-weight:400;color:var(--ink-muted);" id="radarTargetLabel"></span>
+            </div>
+            <div id="overviewRadarWrap"></div>
+
+            <div class="pane-title" style="margin-top:20px;">
+              <span>岗位适配度对比（点击岗位切换雷达要求线）</span>
+              <span style="font-size:11px;font-weight:400;color:var(--ink-muted);">深色: 实证 · 浅色: 表面栈</span>
+            </div>
+            <div id="overviewJobBars"></div>
+          </div>
+
+          <div class="overview-col-right">
+            <div class="pane-title">
+              <span>代码 AST 与交互日志交叉取证</span>
+              <div class="segmented">
+                <button id="subTabSubsBtn" style="display:none;" onclick="switchForensicsSubTab('subs')">纳入子项目</button>
+                <button class="active" id="subTabTechBtn" onclick="switchForensicsSubTab('tech')">技术归属分级</button>
+                <button id="subTabTurnsBtn" onclick="switchForensicsSubTab('turns')">提取的 Prompt 轨迹</button>
+                <button id="subTabFilesBtn" onclick="switchForensicsSubTab('files')">源码 AST 结构</button>
+              </div>
+            </div>
+            <div id="overviewForensicsBody"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MULTI-AGENT GROUP CHAT SESSION (GLASS-BOX TRANSPARENT COLLABORATION & CONFRONTATION) -->
+      <section id="view-session" class="view-pane split-flex">
+        <div class="thread-main">
+          <div class="thread-toolbar" style="flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;">
+              <strong id="sessionProjectTitle" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">当前项目群聊</strong>
+              <label style="font-size:11.5px;color:var(--ink-secondary);display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;">
+                <input type="checkbox" id="toggleGlassBoxChk" checked onchange="TOGGLE_GLASS_BOX=this.checked;renderSessionPane(CURRENT_RUN);" />
+                透明展开调度层与对质证据卡
+              </label>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span id="sessionSummaryMeta" style="font-family:var(--mono);font-size:11.5px;color:var(--ink-secondary);white-space:nowrap;"></span>
+              <button class="btn" style="height:26px;font-size:11.5px;white-space:nowrap;" onclick="resetActiveProjectChat()">清空对话</button>
+            </div>
+          </div>
+
+          <!-- Live 5-Node Blackboard State Pipeline Strip -->
+          <div class="pipeline-strip" id="sessionPipelineStrip"></div>
+
+          <div class="thread-stream" id="threadStream"></div>
+
+          <!-- One-Click Course Rubric & Inter-Agent Confrontation Trigger Strip -->
+          <div class="rubric-bar">
+            <span style="font-size:11.5px;font-weight:600;color:var(--ink-muted);">评分点实测注入:</span>
+            <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="triggerRubricDemo('normal')">① 正常动态协作</button>
+            <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="triggerRubricDemo('confront')">② 注入高并发/纯手写吹嘘 (看取证驳回与 v1→v2 对质 Diff)</button>
+            <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="triggerRubricDemo('replan')">③ 注入次日急面改岗 (看 RETAINED 免重跑增量重算)</button>
+            <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="triggerRubricDemo('drift')">④ 注入无关闲聊 (看 0-LLM 原地隔离)</button>
+            <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="triggerRubricDemo('standalone_coach')">⑤ 定向 @面试教练 (独立能力复用)</button>
+          </div>
+
+          <div class="turn-composer">
+            <select id="chatTargetSelect" style="height:36px;width:132px;flex-shrink:0;" title="可选择全体动态协作，或单独@某一位智能体">
+              <option value="">全体动态协作</option>
+              <option value="forensics">@取证官</option>
+              <option value="jobmatch">@选岗分析师</option>
+              <option value="coach">@面试教练</option>
+              <option value="resume">@简历主编</option>
+            </select>
+            <textarea
+              id="chatMessageInput"
+              rows="1"
+              style="flex:1;min-width:120px;height:36px;resize:none;line-height:20px;padding:7px 10px;overflow-y:auto;"
+              placeholder="输入求职目标、中途补充/修改条件，或点击上方「评分点实测注入」直观查看多智能体对质过程 (Enter 发送)"
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendProjectChatMessage();}"
+            ></textarea>
+            <button class="btn btn-primary" id="btnSendChat" style="height:36px;padding:0 16px;flex-shrink:0;white-space:nowrap;" onclick="sendProjectChatMessage()">发送</button>
+          </div>
+        </div>
+
+        <aside class="inspector-aside" style="width:315px;">
+          <div id="evidencePopupBox"></div>
+          <div class="pane-title"><span>动态调度轨迹 (L1 门禁 / L2 路由)</span></div>
+          <div id="routingInspectorList"></div>
+          <div class="pane-title" style="margin-top:16px;"><span>证据账本 DAG 主张状态</span></div>
+          <div id="claimsInspectorList"></div>
+        </aside>
+      </section>
+
+      <!-- VIEW 3: COACHING & COMPACT CLICKABLE SKILL-GAP MATRIX -->
+      <section id="view-coaching" class="view-pane">
+        <div style="padding:18px 24px 40px;max-width:1360px;">
+          <div id="coachingHeaderStrip"></div>
+          <div id="coachingUnlockBanner"></div>
+          <div id="coachingFilterBar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:4px;"></div>
+          <div id="skillMatrixContainer"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3B: DEDICATED MICRO-EXPERIMENT AI STUDY ROOM (NEW CHAT INTERFACE) -->
+      <section id="view-study" class="view-pane split-flex">
+        <div class="thread-main">
+          <div class="thread-toolbar" style="flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;overflow:hidden;">
+              <button class="btn" style="height:26px;font-size:11.5px;padding:0 8px;flex-shrink:0;" onclick="switchView('coaching')">← 返回技能方块</button>
+              <strong style="font-size:12.5px;flex-shrink:0;">伴学技能:</strong>
+              <select id="studySkillSelect" style="height:28px;flex:0 1 205px;min-width:110px;" onchange="onSelectStudySkillDropdown(this.value)"></select>
+              <span id="studyStageChip" class="mono-chip" style="max-width:180px;flex-shrink:1;"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <button class="btn" style="height:26px;font-size:11.5px;" onclick="restartActiveStudySession()">重学本节</button>
+            </div>
+          </div>
+
+          <div class="thread-stream" id="studyThreadStream"></div>
+
+          <div style="padding:6px 16px;border-top:1px solid var(--border);background:var(--surface);display:flex;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:11.5px;color:var(--ink-muted);align-self:center;">快捷追问:</span>
+            <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="quickSendStudyFollowup('请结合我当前项目里的真实文件结构，给我举一个最贴近代码的实验例子。')">结合我项目代码举例</button>
+            <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="quickSendStudyFollowup('这一步原理我已经理解并在本地试过了，请出题考考我，通过后带我进入下一步实验。')">我已试过 · 考我进下一步</button>
+            <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="quickSendStudyFollowup('请按正式技术面试官标准对我做一次终极通关考核提问，检验我是否真正掌握。')">发起终极通关考核</button>
+          </div>
+
+          <div class="turn-composer">
+            <textarea
+              id="studyMessageInput"
+              rows="2"
+              style="flex:1;min-width:120px;resize:none;line-height:1.45;padding:7px 10px;"
+              placeholder="回答导师的本步检验提问，或输入你在做微实验时遇到的具体问题 (Enter 发送, Shift+Enter 换行)"
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendStudyChatMessage();}"
+            ></textarea>
+            <button class="btn btn-primary" id="btnSendStudy" style="height:38px;padding:0 16px;flex-shrink:0;" onclick="sendStudyChatMessage()">发送伴学对话</button>
+          </div>
+        </div>
+
+        <aside class="inspector-aside" style="width:320px;">
+          <div class="pane-title">
+            <span>伴学掌握进度</span>
+            <span id="studyMasteryLabel" style="font-family:var(--mono);font-size:12px;">0%</span>
+          </div>
+          <div class="bar-track" style="height:7px;margin-bottom:14px;">
+            <div class="bar-honest" id="studyMasteryBar" style="width:0%;"></div>
+          </div>
+          <div id="studyQuickUnlockBox" style="margin-bottom:14px;"></div>
+          <div class="pane-title"><span>本节必补核心原理</span></div>
+          <div id="studyKnowledgeList" style="margin-bottom:14px;"></div>
+          <div class="pane-title"><span>微实验动手步骤大纲</span></div>
+          <div id="studyStepsOutline"></div>
+        </aside>
+      </section>
+
+      <!-- VIEW 4: RESUME STUDIO & REVERSE EVIDENCE TRACE -->
+      <section id="view-resume" class="view-pane split-flex">
+        <div class="paper-canvas">
+          <div class="paper-toolbar">
+            <div class="segmented">
+              <button class="active" id="modeTraceBtn" onclick="setResumeCleanMode(false)">证据锚点透视图</button>
+              <button id="modeCleanBtn" onclick="setResumeCleanMode(true)">纯净投递稿</button>
+            </div>
+            <div id="resumeExportLinks" style="display:flex;gap:8px;"></div>
+          </div>
+          <div id="resumePaperContainer"></div>
+        </div>
+
+        <aside class="inspector-aside" style="width:370px;">
+          <div class="pane-title"><span>反向证据链溯源检视器</span></div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-bottom:10px;">
+            选择最终结论节点，反向追踪至智能体 Claim 判断、代码静态扫描（E-CODE）、交互日志（E-LOG）与已拦截的注水前提。
+          </div>
+          <div id="traceDecisionButtons" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+          <div id="traceTreeInspector"></div>
+        </aside>
+      </section>
+
+      <!-- VIEW 5: SPOT-TEST & BENCHMARK LAB -->
+      <section id="view-lab" class="view-pane">
+        <div style="padding:16px 24px;">
+          <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+            <div class="segmented">
+              <button class="active" id="labTabUtBtn" onclick="switchLabSubView('ut')">4 智能体独立任务抽测</button>
+              <button id="labTabBenchBtn" onclick="switchLabSubView('bench')">动态 vs 固定轮询对照实验</button>
+              <button id="labTabJobsBtn" onclick="switchLabSubView('jobs')">16 校招岗位基准库</button>
+            </div>
+          </div>
+
+          <div id="labSubUt">
+            <div style="display:grid;grid-template-columns:420px 1fr;gap:20px;">
+              <div>
+                <div style="display:flex;gap:8px;margin-bottom:6px;">
+                  <select id="utAgentSelect" onchange="loadPresetUTInput('A')" style="flex:1;">
+                    <option value="forensics">Agent 1 · ForensicsAgent (取证官)</option>
+                    <option value="jobmatch">Agent 2 · JobMatchAgent (岗位可视化)</option>
+                    <option value="coach">Agent 3 · CoachAgent (面试补全教练)</option>
+                    <option value="resume">Agent 4 · ResumeAgent (简历主编)</option>
+                  </select>
+                  <button class="btn btn-primary" id="btnRunUT" onclick="runStandaloneAgent()">单独运行</button>
+                </div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+                  <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="loadPresetUTInput('A')">样例 A: 标准单测输入</button>
+                  <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="loadPresetUTInput('B')">样例 B: 答辩更换输入</button>
+                  <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="loadPresetUTInput('C')">样例 C: 导入当前选中项目</button>
+                </div>
+                <div id="utPresetDesc" style="font-size:12px;color:var(--ink-muted);margin-bottom:8px;"></div>
+                <textarea id="utJsonInput" class="code-area" rows="18" style="width:100%;"></textarea>
+              </div>
+              <div id="utOutputPane" style="border:1px solid var(--border);border-radius:6px;padding:14px;">
+                <span style="color:var(--ink-muted);">点击左侧「单独运行」，无需启动群聊即可独立交付产物并核验预设通过条件。</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="labSubBench" style="display:none;">
+            <div id="utReportSummaryWrap" style="margin-bottom:22px;"></div>
+            <div id="benchmarkTableWrap"></div>
+            <div id="labReplayContainer" style="margin-top:20px;"></div>
+          </div>
+
+          <div id="labSubJobs" style="display:none;">
+            <div id="jobsCatalogTableWrap"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- SLIDE-OVER DRAWER: TARGET ROLE & RAW JD PASTE -->
+<div class="modal-backdrop" id="jdDrawerBackdrop" onclick="if(event.target===this)closeJdDrawer()">
+  <div class="drawer-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+      <strong style="font-size:14px;">求职人信息、目标赛道与真实 JD 定制</strong>
+      <button class="icon-btn" onclick="closeJdDrawer()">✕</button>
+    </div>
+
+    <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;">个人简历抬头信息（导出 HTML / Word / PDF 使用）</label>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input type="text" id="drawerCandName" value="林知行" placeholder="你的姓名" style="flex:1;" />
+        <input type="text" id="drawerCandCity" value="上海" placeholder="意向城市" style="width:110px;" />
+      </div>
+      <input type="text" id="drawerCandEdu" value="华东师范大学 · 计算机科学与技术（本科 2027届）" placeholder="学校 · 专业 · 毕业届别" style="width:100%;" />
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;">内置岗位赛道与准备时间</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="drawerTargetRole" style="flex:1;">
+          <option value="auto">自动推荐最高实证匹配赛道</option>
+          <option value="ai_agent_engineer">AI Agent 应用开发工程师</option>
+          <option value="python_backend">Python 后端研发工程师</option>
+          <option value="fullstack_web">AI 全栈产品工程师</option>
+          <option value="data_engineer">数据工程与分析开发工程师</option>
+          <option value="qa_dev">测试开发工程师</option>
+          <option value="llm_algorithm">大模型算法工程师（微调方向）</option>
+        </select>
+        <input type="number" id="drawerPrepDays" value="10" min="1" max="60" style="width:70px;" title="准备天数" />
+        <span style="align-self:center;font-size:12px;color:var(--ink-muted);">天</span>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:14px;flex:1;display:flex;flex-direction:column;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <label style="font-size:12px;font-weight:600;">
+          <input type="checkbox" id="enableCustomJd" /> 粘贴外部招聘网站真实 JD 原文（免爬虫）
+        </label>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+        <button class="btn" style="height:25px;font-size:11.5px;" onclick="fillSampleJd('agent')">示例: 大厂AI Agent实习</button>
+        <button class="btn" style="height:25px;font-size:11.5px;" onclick="fillSampleJd('backend')">示例: 云厂商Python后端</button>
+        <button class="btn" style="height:25px;font-size:11.5px;" onclick="fillSampleJd('java_mismatch')">示例: Java微服务(错位预警)</button>
+      </div>
+      <input type="text" id="customJdTitle" placeholder="岗位名称（可选，如：字节跳动 AI Agent 研发实习生）" style="margin-bottom:8px;width:100%;" />
+      <textarea id="customJdText" rows="8" style="width:100%;margin-bottom:10px;" placeholder="直接从 BOSS直聘 / 牛客 / 官网复制职位描述与任职要求粘贴至此..."></textarea>
+      <div id="customJdPreview" style="font-size:12px;color:var(--ink-secondary);margin-bottom:14px;"></div>
+
+      <div style="margin-top:auto;display:flex;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+        <button class="btn" onclick="previewCustomJdParse()">解析技能门槛</button>
+        <button class="btn btn-primary" onclick="applyJdSettingsToProject()">应用并刷新六维图</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE-OVER DRAWER: PORTFOLIO MULTI-PROJECT SELECTOR -->
+<div class="modal-backdrop" id="portfolioDrawerBackdrop" onclick="if(event.target===this)closePortfolioDrawer()">
+  <div class="drawer-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:10px;">
+      <strong style="font-size:14px;">筛选纳入全量综合评估的项目</strong>
+      <button class="icon-btn" onclick="closePortfolioDrawer()">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:10px;">
+      勾选要合并分析的项目后，系统将统一通读各项目的源码 AST 与 AI 对话日志，合成全局六维能力雷达图，并在群聊协作中生成包含多段代表项目经历的综合求职简历。
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+      <button class="btn" style="height:26px;font-size:11.5px;" onclick="setPortfolioPreset('recommended')">勾选推荐有效项目</button>
+      <button class="btn" style="height:26px;font-size:11.5px;" onclick="setPortfolioPreset('all_local')">全选本机项目</button>
+      <button class="btn" style="height:26px;font-size:11.5px;" onclick="setPortfolioPreset('clear')">清空</button>
+    </div>
+    <div id="portfolioChecklistBody" style="flex:1;overflow-y:auto;padding-right:4px;margin-bottom:12px;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border);">
+      <span id="portfolioCountHint" style="font-size:12px;color:var(--ink-muted);"></span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="closePortfolioDrawer()">取消</button>
+        <button class="btn btn-primary" onclick="applyPortfolioSelection()">应用并查看综合档案</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOOL_SHORT = {
+  antigravity: "AGY",
+  claude_code: "CLAUDE",
+  codex: "CODEX",
+  deepseek_harness: "DSH",
+  continue: "CONT",
+  generic: "LOG"
+};
+
+const SAMPLE_JDS = {
+  agent: {
+    title: "字节系 AI Agent 平台研发实习生",
+    text: "职位名称：AI Agent 平台研发实习生（280-400元/天）\n岗位职责：参与多智能体协作编排引擎、工具调用沙箱与证据链可观测性模块研发。\n任职要求：1. 熟练使用 Python，具备良好的模块化架构设计能力；2. 熟悉大模型结构化输出（response_format json_object / Pydantic Schema 校验）与 HTTPX REST API 容错调用；3. 重视代码质量，能编写 unittest/pytest 自动化单元测试。\n加分项：了解 RAG 向量检索、SQLite 状态存储或前端 SVG 可视化看板优先。"
+  },
+  backend: {
+    title: "云厂商 MaaS 服务端 Python 研发工程师",
+    text: "岗位名称：Python 后端服务研发工程师（22k-30k·15薪）\n任职要求：1. 扎实的 Python 服务端开发基础，熟悉多线程 HTTP 服务与 RESTful 接口契约；2. 掌握 SQLite / PostgreSQL 关系型数据库表结构设计、事务隔离与 SQL 索引调优；3. 掌握 Pydantic 入参校验与自动化单元测试。\n加分项：熟悉并发锁机制（threading/asyncio）或 CLI 命令行工具链开发更佳。"
+  },
+  java_mismatch: {
+    title: "核心交易部 Java 分布式高并发微服务工程师",
+    text: "岗位名称：高并发交易后端工程师（25k-35k·16薪）\n硬性要求：1. 精通 Java 与 Spring Boot / Spring Cloud 微服务生态；2. 必须深入掌握 Redis 分布式锁、Kafka 消息队列削峰与 Kubernetes 容器编排；3. 熟悉关系型数据库 SQL 调优。\n加分项：了解 Go 语言或单元测试优先。"
+  }
+};
+
+let OVERVIEW = { unit_tests: [], scenarios: [], projects: [], jobs: [], saved_runs: [] };
+let WORKSPACES = { local_workspaces: [], sample_workspaces: [] };
+let ACTIVE_WS = null;
+let INSPECT_DATA = null;   // Instant <20ms deterministic profile
+let PROJECT_CHAT_MAP = {}; // workspace_key -> RunRecord (strictly isolated per project!)
+let CURRENT_RUN = null;    // Active project's RunRecord
+let FORENSICS_SUBTAB = "tech";
+let SELECTED_RADAR_JOB_ID = null;
+let CLEAN_RESUME_MODE = false;
+
+// Multi-project portfolio & interactive coaching state
+let PORTFOLIO_SELECTED_KEYS = new Set();
+let PORTFOLIO_INIT_DONE = false;
+let UNLOCKED_SKILLS_MAP = {}; // workspace_key -> string[]
+let EXP_NOTES_MAP = {};       // workspace_key -> { skill: note }
+let EXP_STEP_CHECKS = {};     // workspace_key -> { "EXP-01:0": true }
+let COACH_UNLOCK_BANNER = {}; // workspace_key -> html summary
+let MOCK_EVAL_MAP = {};       // workspace_key -> { exp_id_or_q_id: evalResult }
+let CUSTOM_FOLLOWUP_Q = {};   // workspace_key -> { exp_id_or_q_id: followupProbe }
+let COACH_HOURS_PER_DAY = 2.0;
+let COACH_EXCLUDE_FE = false;
+let COACH_GAP_FILTER = "ALL"; // ALL | AI_DELEGATED | JD_MUST | FOUNDATION | UNLOCKED
+let EXPANDED_EXP_ID = null;   // Currently clicked/expanded skill square exp_id
+let ACTIVE_STUDY_EXP_ID = null;
+let STUDY_SESSIONS_MAP = {};  // `${wsKey}::${targetSkill}` -> { messages:[], mastery_score:0, current_stage:'', ready_to_unlock:false, suggested_unlock_note:'' }
+let TOGGLE_GLASS_BOX = true;
+
+const CASE_CN_NAMES = {
+  "TC-01": "案例一：正常协作与选岗方向自动校准",
+  "TC-02": "案例二：求职条件中途突变与增量重算",
+  "TC-03": "案例三：虚假高并发与代写冒充纯手写纠偏",
+  "TC-04": "案例四：租房与穿搭无关闲聊偏题隔离",
+  "TC-05": "案例五：玩具级脚本强求高级架构诚实拒写"
+};
+
+function esc(s) {
+  if (s === null || s === undefined) return "";
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function setHeaderStatus(text, busy = false) {
+  const el = document.getElementById("headerStatus");
+  el.textContent = text;
+  el.className = busy ? "status-inline busy" : "status-inline";
+}
+
+function switchView(viewName) {
+  document.querySelectorAll(".nav-item").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === viewName);
+  });
+  document.querySelectorAll(".view-pane").forEach(p => p.classList.remove("active"));
+  document.getElementById("view-" + viewName).classList.add("active");
+  if (viewName === "study") renderStudyPane();
+}
+
+function openJdDrawer() { document.getElementById("jdDrawerBackdrop").classList.add("open"); }
+function closeJdDrawer() { document.getElementById("jdDrawerBackdrop").classList.remove("open"); }
+
+function initPortfolioDefaults() {
+  if (PORTFOLIO_INIT_DONE) return;
+  PORTFOLIO_SELECTED_KEYS.clear();
+  const locals = WORKSPACES.local_workspaces || [];
+  locals.forEach(w => {
+    if (w.default_selected) PORTFOLIO_SELECTED_KEYS.add(w.workspace_key);
+  });
+  if (PORTFOLIO_SELECTED_KEYS.size === 0) {
+    (WORKSPACES.sample_workspaces || []).forEach(w => {
+      if (w.default_selected !== false) PORTFOLIO_SELECTED_KEYS.add(w.workspace_key);
+    });
+  }
+  PORTFOLIO_INIT_DONE = true;
+}
+
+function getPortfolioWorkspaceMeta() {
+  const allWs = [...(WORKSPACES.local_workspaces || []), ...(WORKSPACES.sample_workspaces || [])];
+  const chosen = allWs.filter(w => PORTFOLIO_SELECTED_KEYS.has(w.workspace_key));
+  const toolSet = [];
+  chosen.forEach(w => (w.tools || []).forEach(t => { if (!toolSet.includes(t)) toolSet.push(t); }));
+  return {
+    workspace_key: "portfolio::all",
+    kind: "portfolio",
+    project_id: "PORTFOLIO-ALL",
+    project_name: "全量项目综合档案",
+    tools: toolSet,
+    selected_count: chosen.length
+  };
+}
+
+function openPortfolioDrawer() {
+  renderPortfolioChecklist();
+  document.getElementById("portfolioDrawerBackdrop").classList.add("open");
+}
+
+function closePortfolioDrawer() {
+  document.getElementById("portfolioDrawerBackdrop").classList.remove("open");
+}
+
+function setPortfolioPreset(mode) {
+  PORTFOLIO_SELECTED_KEYS.clear();
+  const locals = WORKSPACES.local_workspaces || [];
+  const samples = WORKSPACES.sample_workspaces || [];
+  if (mode === "recommended") {
+    locals.forEach(w => { if (w.default_selected) PORTFOLIO_SELECTED_KEYS.add(w.workspace_key); });
+    if (PORTFOLIO_SELECTED_KEYS.size === 0) {
+      samples.forEach(w => { if (w.default_selected !== false) PORTFOLIO_SELECTED_KEYS.add(w.workspace_key); });
+    }
+  } else if (mode === "all_local") {
+    locals.forEach(w => { if (w.readable || w.repo_exists) PORTFOLIO_SELECTED_KEYS.add(w.workspace_key); });
+  }
+  renderPortfolioChecklist();
+}
+
+function togglePortfolioItem(wsKey, checked) {
+  if (checked) PORTFOLIO_SELECTED_KEYS.add(wsKey);
+  else PORTFOLIO_SELECTED_KEYS.delete(wsKey);
+  document.getElementById("portfolioCountHint").textContent = `已勾选 ${PORTFOLIO_SELECTED_KEYS.size} 个项目`;
+}
+
+function renderPortfolioChecklist() {
+  const box = document.getElementById("portfolioChecklistBody");
+  const locals = WORKSPACES.local_workspaces || [];
+  const samples = WORKSPACES.sample_workspaces || [];
+  let html = "";
+  if (locals.length) {
+    html += `<div class="section-caption" style="padding:4px 2px;">本机扫描到的 AI 工具项目 (${locals.length})</div>`;
+    locals.forEach(w => {
+      const chk = PORTFOLIO_SELECTED_KEYS.has(w.workspace_key) ? "checked" : "";
+      const toolsStr = (w.tools || []).map(t => TOOL_SHORT[t] || t).join(" · ");
+      html += `<label class="ws-check-item">
+        <input type="checkbox" ${chk} onchange='togglePortfolioItem(${JSON.stringify(w.workspace_key)}, this.checked)' />
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:500;font-size:12.5px;">${esc(w.project_name)}</div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            ${esc(toolsStr)} · ${w.session_count || 0} 会话 ${w.workspace_path ? '· ' + esc(w.workspace_path) : ''}
+          </div>
+        </div>
+      </label>`;
+    });
+  }
+  if (samples.length) {
+    html += `<div class="section-caption" style="padding:8px 2px 4px;">内置评测项目 (${samples.length})</div>`;
+    samples.forEach(w => {
+      const chk = PORTFOLIO_SELECTED_KEYS.has(w.workspace_key) ? "checked" : "";
+      const toolsStr = (w.tools || []).map(t => TOOL_SHORT[t] || t).join(" · ");
+      html += `<label class="ws-check-item">
+        <input type="checkbox" ${chk} onchange='togglePortfolioItem(${JSON.stringify(w.workspace_key)}, this.checked)' />
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:500;font-size:12.5px;">${esc(w.project_name)}</div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--ink-muted);">${esc(toolsStr)} · ${w.total_code_lines} 行源码</div>
+        </div>
+      </label>`;
+    });
+  }
+  box.innerHTML = html;
+  document.getElementById("portfolioCountHint").textContent = `已勾选 ${PORTFOLIO_SELECTED_KEYS.size} 个项目`;
+}
+
+async function applyPortfolioSelection() {
+  if (PORTFOLIO_SELECTED_KEYS.size === 0) {
+    document.getElementById("portfolioCountHint").innerHTML = `<span style="color:var(--err);">请至少勾选 1 个项目</span>`;
+    return;
+  }
+  closePortfolioDrawer();
+  renderSidebarWorkspaces();
+  await selectWorkspace("portfolio::all");
+}
+
+async function bootApp() {
+  setHeaderStatus("正在初始化工作区...", true);
+  const [ovRes, wsRes] = await Promise.all([
+    fetch("/api/overview"),
+    fetch("/api/workspaces")
+  ]);
+  OVERVIEW = await ovRes.json();
+  WORKSPACES = await wsRes.json();
+  const modelTagEl = document.getElementById("sidebarModelTag");
+  if (modelTagEl) {
+    modelTagEl.textContent = OVERVIEW.api_key_ready === false
+      ? "待配 .env"
+      : (OVERVIEW.active_model || "ecnu-max");
+  }
+  initPortfolioDefaults();
+
+  renderSidebarWorkspaces();
+  loadPresetUTInput();
+  renderLabTables();
+
+  // Default to Multi-Project Comprehensive Portfolio so user immediately sees their full cross-project profile!
+  await selectWorkspace("portfolio::all");
+  if (OVERVIEW.api_key_ready === false) {
+    setHeaderStatus("本地取证与六维图已就绪（配置 .env 后可发起 AI 群聊与伴学）");
+  } else {
+    setHeaderStatus("就绪");
+  }
+}
+
+async function refreshWorkspaces() {
+  setHeaderStatus("正在扫描本机 AI 工具目录...", true);
+  const res = await fetch("/api/workspaces");
+  WORKSPACES = await res.json();
+  renderSidebarWorkspaces();
+  setHeaderStatus("本机扫描已更新");
+}
+
+function renderSidebarWorkspaces() {
+  const container = document.getElementById("sidebarWorkspaces");
+  let html = "";
+
+  // Pinned Top Option: All-Projects Comprehensive Portfolio
+  const portActive = (ACTIVE_WS && ACTIVE_WS.workspace_key === "portfolio::all") ? "active" : "";
+  html += `<div class="section-caption" style="margin-top:2px;">
+    <span>跨项目综合档案</span>
+    <button class="icon-btn" style="font-size:11px;padding:2px 6px;border:1px solid var(--border);background:var(--surface);" title="勾选纳入综合评估的项目" onclick="openPortfolioDrawer()">筛选 (${PORTFOLIO_SELECTED_KEYS.size})</button>
+  </div>`;
+  html += `<button class="ws-item ${portActive}" onclick="selectWorkspace('portfolio::all')">
+    <div class="ws-row-top">
+      <span class="ws-name"><span class="dot dot-ok"></span>全量项目综合档案</span>
+    </div>
+    <div class="ws-meta">合并 ${PORTFOLIO_SELECTED_KEYS.size} 个项目 · 综合求职转化</div>
+  </button>`;
+  html += `<div class="sidebar-divider" style="margin:6px 4px;"></div>`;
+
+  const locals = WORKSPACES.local_workspaces || [];
+  if (locals.length) {
+    html += `<div class="section-caption" style="margin-top:2px;">本机 AI 工具记录 (${locals.length})</div>`;
+    locals.forEach(ws => {
+      const activeCls = (ACTIVE_WS && ACTIVE_WS.workspace_key === ws.workspace_key) ? "active" : "";
+      const toolsStr = (ws.tools || []).map(t => TOOL_SHORT[t] || t).join(" · ");
+      const dotCls = (ws.readable || ws.repo_exists) ? "dot-ok" : "dot-muted";
+      html += `<button class="ws-item ${activeCls}" onclick='selectWorkspace(${JSON.stringify(ws.workspace_key)})'>
+        <div class="ws-row-top">
+          <span class="ws-name"><span class="dot ${dotCls}"></span>${esc(ws.project_name)}</span>
+        </div>
+        <div class="ws-meta">${esc(toolsStr)} · ${ws.session_count} 会话</div>
+      </button>`;
+    });
+  }
+
+  const samples = WORKSPACES.sample_workspaces || [];
+  if (samples.length) {
+    html += `<div class="section-caption" style="margin-top:10px;">内置评测工作区 (${samples.length})</div>`;
+    samples.forEach(ws => {
+      const activeCls = (ACTIVE_WS && ACTIVE_WS.workspace_key === ws.workspace_key) ? "active" : "";
+      const toolsStr = (ws.tools || []).map(t => TOOL_SHORT[t] || t).join(" · ");
+      html += `<button class="ws-item ${activeCls}" onclick='selectWorkspace(${JSON.stringify(ws.workspace_key)})'>
+        <div class="ws-row-top">
+          <span class="ws-name"><span class="dot dot-ok"></span>${esc(ws.project_name)}</span>
+        </div>
+        <div class="ws-meta">${esc(toolsStr)} · ${ws.total_code_lines} 行</div>
+      </button>`;
+    });
+  }
+
+  container.innerHTML = html;
+}
+
+function findWorkspaceByKey(key) {
+  if (key === "portfolio::all") return getPortfolioWorkspaceMeta();
+  return (WORKSPACES.local_workspaces || []).find(w => w.workspace_key === key) ||
+         (WORKSPACES.sample_workspaces || []).find(w => w.workspace_key === key);
+}
+
+async function selectWorkspace(key, preserveSubTab = false) {
+  const ws = findWorkspaceByKey(key);
+  if (!ws) return;
+  const prevKey = ACTIVE_WS ? ACTIVE_WS.workspace_key : "";
+  ACTIVE_WS = ws;
+  if (prevKey !== key) SELECTED_RADAR_JOB_ID = null;
+  renderSidebarWorkspaces();
+
+  document.getElementById("headerProjectName").textContent = ws.project_name;
+  document.getElementById("headerToolChips").innerHTML = (ws.tools || [])
+    .map(t => `<span class="mono-chip">${esc(TOOL_SHORT[t] || t)}</span>`).join("");
+
+  const useCustomJd = document.getElementById("enableCustomJd").checked;
+  const payload = {
+    kind: ws.kind === "portfolio" ? "portfolio" : (ws.kind === "sample" ? "sample" : "local"),
+    selected_keys: ws.kind === "portfolio" ? Array.from(PORTFOLIO_SELECTED_KEYS) : [],
+    project_id: ws.project_id || ws.workspace_key,
+    project_name: ws.project_name,
+    log_paths: ws.readable_log_paths || [],
+    repo_dir: ws.workspace_path || "",
+    linked_run_file: ws.linked_run_file || "",
+    target_role: useCustomJd ? "custom_jd" : document.getElementById("drawerTargetRole").value,
+    prep_days: parseInt(document.getElementById("drawerPrepDays").value || "10", 10),
+    hours_per_day: COACH_HOURS_PER_DAY,
+    exclude_frontend_emphasis: COACH_EXCLUDE_FE,
+    unlocked_skills: UNLOCKED_SKILLS_MAP[ws.workspace_key] || [],
+    exp_notes: EXP_NOTES_MAP[ws.workspace_key] || {},
+    custom_jd_title: useCustomJd ? document.getElementById("customJdTitle").value.trim() : "",
+    custom_jd_text: useCustomJd ? document.getElementById("customJdText").value.trim() : ""
+  };
+
+  setHeaderStatus(ws.kind === "portfolio" ? "正在通读并聚合多项目代码与日志..." : "正在分析代码与对话画像...", true);
+  const res = await fetch("/api/inspect-project", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (data.error) {
+    setHeaderStatus(data.error);
+    document.getElementById("overviewForensicsBody").innerHTML =
+      `<div style="padding:16px;border:1px solid var(--border);border-radius:6px;color:var(--ink-secondary);">${esc(data.error)}</div>`;
+    return;
+  }
+
+  INSPECT_DATA = data;
+  const subsBtn = document.getElementById("subTabSubsBtn");
+  if (data.bundle && data.bundle.is_portfolio) {
+    subsBtn.style.display = "inline-block";
+    subsBtn.textContent = `纳入子项目 (${(data.bundle.sub_projects || []).length})`;
+    if (!preserveSubTab && prevKey !== key) FORENSICS_SUBTAB = "subs";
+  } else {
+    subsBtn.style.display = "none";
+    if (FORENSICS_SUBTAB === "subs") FORENSICS_SUBTAB = "tech";
+  }
+  syncForensicsSubTabButtons();
+
+  CURRENT_RUN = PROJECT_CHAT_MAP[ws.workspace_key] || null;
+  if (prevKey !== key) {
+    EXPANDED_EXP_ID = null;
+    ACTIVE_STUDY_EXP_ID = null;
+  }
+  renderOverviewPane();
+  renderCoachingPane();
+  renderStudyPane();
+  renderSessionPane(CURRENT_RUN);
+  renderResumePane(CURRENT_RUN);
+  setHeaderStatus("就绪");
+}
+
+// ==================== VIEW 1: OVERVIEW & 6D RADAR ====================
+function renderOverviewPane() {
+  if (!INSPECT_DATA) return;
+  const b = INSPECT_DATA.bundle;
+  const f = INSPECT_DATA.forensics;
+  const jm = INSPECT_DATA.job_match;
+  const matches = jm.role_matches || [];
+
+  const activeJob = SELECTED_RADAR_JOB_ID
+    ? (matches.find(m => m.job_id === SELECTED_RADAR_JOB_ID) || matches[0])
+    : (matches.find(m => m.role_key === jm.effective_recommended_role) || matches[0]);
+
+  // 1. Top 4 Metrics
+  const scaleSub = b.is_portfolio
+    ? `聚合 ${(b.sub_projects || []).length} 个子项目 · ${(b.files || []).length} 个源码文件 · ${f.test_file_count} 个测试`
+    : `${(b.files || []).length} 个源码文件 · ${f.test_file_count} 个测试文件`;
+  document.getElementById("overviewMetrics").innerHTML = `
+    <div class="metric-cell">
+      <div class="metric-label">${b.is_portfolio ? '跨项目总代码扫描规模' : '代码静态扫描规模'}</div>
+      <div class="metric-val">${f.total_code_lines} <span style="font-size:12.5px;font-weight:400;color:var(--ink-secondary);">行</span></div>
+      <div class="metric-sub">${scaleSub}</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-label">AI 工具交互统计（含长度质疑）</div>
+      <div class="metric-val">${f.user_turn_count} <span style="font-size:12.5px;font-weight:400;color:var(--ink-secondary);">轮用户发言</span></div>
+      <div class="metric-sub">架构 ${f.architectural_turn_count} · 排错 ${f.debug_turn_count} · 粘贴质疑 ${f.pasted_turn_count || 0} · 委派 ${f.delegation_turn_count}</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-label">个人真实掌控度</div>
+      <div class="metric-val">${f.overall_ownership_score}%</div>
+      <div class="metric-sub">实证主导 ${(f.verified_core_techs || []).length} 项 · AI代劳 ${(f.ai_delegated_techs || []).length} 项</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-label">当前对标岗位适配度</div>
+      <div class="metric-val">${activeJob ? activeJob.honest_match_score : 0}% <span style="font-size:12px;font-weight:400;color:var(--ink-muted);">/ 表面 ${activeJob ? activeJob.surface_match_score : 0}%</span></div>
+      <div class="metric-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(activeJob ? activeJob.job_title : "")}</div>
+    </div>
+  `;
+
+  // 2. 6-Dimension Radar SVG
+  const catalogJob = (OVERVIEW.jobs || []).find(j => activeJob && j.job_id === activeJob.job_id);
+  const targetVec = (jm.parsed_custom_jd && activeJob && activeJob.job_id === "JD-CUSTOM-01")
+    ? jm.parsed_custom_jd.radar_target
+    : (catalogJob ? catalogJob.radar_target : jm.radar_target_scores);
+
+  document.getElementById("radarTargetLabel").textContent = activeJob ? `对标: ${activeJob.job_title.slice(0, 18)}` : "";
+  document.getElementById("overviewRadarWrap").innerHTML = buildCrispRadarSvg(
+    jm.radar_dimensions,
+    jm.radar_honest_scores,
+    jm.radar_surface_scores,
+    targetVec
+  );
+
+  // 3. Dual-Bar Job Ranking (click any job to morph radar!)
+  let barsHtml = "";
+  if (jm.pivot_recommended) {
+    barsHtml += `<div style="padding:8px 10px;border:1px solid var(--border);background:var(--surface-subtle);border-radius:6px;font-size:12px;color:var(--ink-secondary);margin-bottom:10px;">
+      <span class="dot dot-warn"></span><strong>选岗错位提示：</strong>${esc(jm.pivot_reason)}
+    </div>`;
+  }
+  matches.slice(0, 8).forEach(m => {
+    const isSel = activeJob && activeJob.job_id === m.job_id;
+    barsHtml += `<div class="job-row ${isSel ? 'selected' : ''}" onclick='selectRadarJob(${JSON.stringify(m.job_id)})'>
+      <div class="job-row-head">
+        <span style="font-weight:${isSel ? '600' : '400'};">${esc(m.job_title)}</span>
+        <span style="font-family:var(--mono);font-size:11.5px;">
+          <strong>${m.honest_match_score}%</strong> <span style="color:var(--ink-muted);">/ ${m.surface_match_score}%</span>
+        </span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-surface" style="width:${Math.min(100, m.surface_match_score)}%;"></div>
+        <div class="bar-honest" style="width:${Math.min(100, m.honest_match_score)}%;"></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById("overviewJobBars").innerHTML = barsHtml;
+
+  // 4. Right Column Forensics Subtab
+  renderForensicsSubTab();
+}
+
+function selectRadarJob(jobId) {
+  SELECTED_RADAR_JOB_ID = jobId;
+  renderOverviewPane();
+}
+
+function buildCrispRadarSvg(dims, honest, surface, target) {
+  if (!dims || !dims.length) return "";
+  const cx = 205, cy = 132, R = 88, n = dims.length;
+  const pt = (arr, i) => {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    const r = (((arr && arr[i]) || 0) / 100) * R;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  };
+  let rings = "";
+  [0.25, 0.5, 0.75, 1.0].forEach(s => {
+    const pts = dims.map((_, i) => {
+      const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+      return `${(cx + R * s * Math.cos(a)).toFixed(1)},${(cy + R * s * Math.sin(a)).toFixed(1)}`;
+    }).join(" ");
+    rings += `<polygon points="${pts}" fill="none" stroke="#e4e4e7" stroke-width="1" />`;
+  });
+  let axes = "", labels = "";
+  dims.forEach((d, i) => {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    axes += `<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(a)).toFixed(1)}" y2="${(cy + R * Math.sin(a)).toFixed(1)}" stroke="#ececef" />`;
+    const lx = cx + (R + 34) * Math.cos(a);
+    const ly = cy + (R + 18) * Math.sin(a) + 3;
+    const hv = (honest && honest[i]) || 0;
+    labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11" fill="#3f3f46">${esc(d)} (${hv})</text>`;
+  });
+
+  const pT = dims.map((_, i) => pt(target, i)).join(" ");
+  const pS = dims.map((_, i) => pt(surface, i)).join(" ");
+  const pH = dims.map((_, i) => pt(honest, i)).join(" ");
+
+  return `<div style="border:1px solid var(--border);border-radius:6px;padding:8px 4px;background:var(--surface);">
+    <svg width="100%" viewBox="0 0 410 266">
+      ${rings}${axes}
+      <polygon points="${pT}" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3,3" />
+      <polygon points="${pS}" fill="rgba(37,99,235,0.06)" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5,3" />
+      <polygon points="${pH}" fill="rgba(24,24,27,0.10)" stroke="#18181b" stroke-width="2" />
+      ${labels}
+    </svg>
+    <div style="display:flex;justify-content:center;gap:16px;font-size:11px;color:var(--ink-secondary);padding-top:2px;">
+      <span><strong style="color:#18181b;">—</strong> 个人实证能力</span>
+      <span><strong style="color:#2563eb;">--</strong> 项目表面栈(含AI代劳)</span>
+      <span><strong style="color:#dc2626;">··</strong> 目标岗位要求</span>
+    </div>
+  </div>`;
+}
+
+function syncForensicsSubTabButtons() {
+  const subsBtn = document.getElementById("subTabSubsBtn");
+  if (subsBtn) subsBtn.classList.toggle("active", FORENSICS_SUBTAB === "subs");
+  document.getElementById("subTabTechBtn").classList.toggle("active", FORENSICS_SUBTAB === "tech");
+  document.getElementById("subTabTurnsBtn").classList.toggle("active", FORENSICS_SUBTAB === "turns");
+  document.getElementById("subTabFilesBtn").classList.toggle("active", FORENSICS_SUBTAB === "files");
+}
+
+function switchForensicsSubTab(tab) {
+  FORENSICS_SUBTAB = tab;
+  syncForensicsSubTabButtons();
+  renderForensicsSubTab();
+}
+
+function renderForensicsSubTab() {
+  if (!INSPECT_DATA) return;
+  const b = INSPECT_DATA.bundle;
+  const f = INSPECT_DATA.forensics;
+  const box = document.getElementById("overviewForensicsBody");
+
+  if (FORENSICS_SUBTAB === "subs" && b.is_portfolio) {
+    const subs = b.sub_projects || [];
+    let rows = "";
+    subs.forEach((sp, idx) => {
+      const toolChips = (sp.tools || []).map(t => `<span class="mono-chip">${esc(TOOL_SHORT[t] || t)}</span>`).join("");
+      const techChips = (sp.detected_techs || []).slice(0, 5).map(t => `<span class="mono-chip">${esc(t)}</span>`).join("") || "—";
+      const matchWs = [...(WORKSPACES.local_workspaces || []), ...(WORKSPACES.sample_workspaces || [])]
+        .find(w => w.project_name === sp.project_name || (w.project_id && w.project_id === sp.project_id));
+      const jumpBtn = matchWs
+        ? `<button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick='selectWorkspace(${JSON.stringify(matchWs.workspace_key)})'>单看</button>`
+        : "";
+      rows += `<tr>
+        <td>
+          <div style="font-weight:600;">#${idx + 1} ${esc(sp.project_name)}</div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--ink-muted);">${esc(sp.workspace_path || "")}</div>
+        </td>
+        <td style="white-space:nowrap;">${toolChips}</td>
+        <td style="white-space:nowrap;font-family:var(--mono);">${sp.total_code_lines} 行 (${sp.file_count} 文件)</td>
+        <td style="white-space:nowrap;">${sp.user_turn_count} 轮发言 · <strong>${sp.active_decision_turns}</strong> 轮实质决策</td>
+        <td>${techChips}</td>
+        <td>${jumpBtn}</td>
+      </tr>`;
+    });
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-subtle);margin-bottom:10px;font-size:12px;color:var(--ink-secondary);">
+        <span>已按工程实质贡献度（架构/排错决策轮次 + 代码行数）对全部纳入项目排序；综合简历将自动选取排名前 2~3 的代表项目组合呈现。</span>
+        <button class="btn" style="height:25px;font-size:11.5px;flex-shrink:0;" onclick="openPortfolioDrawer()">调整纳入项目</button>
+      </div>
+      <table>
+        <thead><tr><th>子项目名称与路径</th><th>来源工具</th><th>代码规模</th><th>用户交互深度</th><th>检出核心技术栈</th><th>操作</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    return;
+  }
+
+  if (FORENSICS_SUBTAB === "tech") {
+    let rows = "";
+    (f.tech_items || []).forEach(item => {
+      const dot = item.ownership_level === "VERIFIED_CORE" ? "dot-ok"
+                : (item.ownership_level === "AI_DELEGATED" ? "dot-warn" : "dot-err");
+      const label = item.ownership_level === "VERIFIED_CORE" ? "实证主导"
+                  : (item.ownership_level === "AI_DELEGATED" ? "AI 代劳盲区" : "无代码依据");
+      const refs = (item.code_refs || []).map(r => `<span class="mono-chip">${esc(r)}</span>`).join("") || "—";
+      rows += `<tr>
+        <td style="font-weight:500;">${esc(item.tech_name)}</td>
+        <td style="white-space:nowrap;"><span class="dot ${dot}"></span>${label}</td>
+        <td>${refs}</td>
+        <td style="color:var(--ink-secondary);font-size:12px;">${esc(item.rationale)}</td>
+      </tr>`;
+    });
+    box.innerHTML = `<table>
+      <thead><tr><th>技术 / 能力模块</th><th>归属判定</th><th>定位源码文件</th><th>核验依据</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  } else if (FORENSICS_SUBTAB === "turns") {
+    const uTurns = (b.turns || []).filter(t => t.role === "user");
+    if (!uTurns.length) {
+      box.innerHTML = `<div style="color:var(--ink-muted);padding:12px;">当前项目无用户对话记录。</div>`;
+      return;
+    }
+    const mapLabel = {
+      ARCHITECTURAL_DECISION: ["dot-ok", "架构与约束决策（有效实证）"],
+      DEBUG_REVIEW: ["dot-ok", "审阅与排错分析（有效实证）"],
+      VIBE_DELEGATION: ["dot-warn", "纯结果甩手委派 / 求助代写"],
+      PASTED_CONTEXT: ["dot-err", "疑似复制粘贴 / 超长文本质疑（不计入实证）"]
+    };
+    const pastedCnt = uTurns.filter(t => t.intent_category === "PASTED_CONTEXT").length;
+    let headerBanner = `
+      <div style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-subtle);margin-bottom:10px;font-size:12px;color:var(--ink-secondary);">
+        <strong>Prompt 长度与转贴质疑过滤已生效：</strong>单条超出 320 字或含外部链接/作业题面/对话时间戳转贴特征的输入自动归为「疑似复制粘贴」（共检出 <strong>${pastedCnt}</strong> 条），不赋予个人架构主导加权。
+      </div>
+    `;
+    box.innerHTML = headerBanner + uTurns.map(t => {
+      const [dcls, lbl] = mapLabel[t.intent_category] || ["dot-muted", t.intent_category];
+      const charLen = t.char_length || (t.text || "").length;
+      const isLongOrPasted = t.intent_category === "PASTED_CONTEXT" || (t.text || "").length > 240;
+      const noteHtml = t.paste_skepticism_note
+        ? `<div style="font-size:11.5px;color:${t.intent_category === 'PASTED_CONTEXT' ? 'var(--err)' : 'var(--warn)'};background:var(--surface-subtle);padding:4px 8px;border-radius:4px;margin-bottom:5px;">${esc(t.paste_skepticism_note)}</div>`
+        : "";
+      const bodyHtml = isLongOrPasted
+        ? `<details style="font-size:12.5px;color:var(--ink-secondary);">
+             <summary style="cursor:pointer;color:var(--ink);">${esc((t.text || "").slice(0, 115))}... <span class="mono-chip">点击展开全文 (${charLen} 字)</span></summary>
+             <div style="margin-top:6px;white-space:pre-wrap;padding-top:6px;border-top:1px solid var(--border);">${esc(t.text)}</div>
+           </details>`
+        : `<div style="color:var(--ink);font-size:12.5px;white-space:pre-wrap;">${esc(t.text)}</div>`;
+      return `<div style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;margin-bottom:8px;${t.intent_category === 'PASTED_CONTEXT' ? 'background:#fcfcfd;' : ''}">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-muted);margin-bottom:4px;gap:8px;flex-wrap:wrap;">
+          <span><span class="dot ${dcls}"></span><strong style="color:var(--ink);">${lbl}</strong> · <span style="font-family:var(--mono);">${esc(t.turn_id)}</span> (${esc(t.source_tool)} · ${charLen} 字)</span>
+          <span>${(t.mentioned_techs || []).map(x => `<span class="mono-chip">${esc(x)}</span>`).join("")}</span>
+        </div>
+        ${noteHtml}
+        ${bodyHtml}
+      </div>`;
+    }).join("");
+  } else {
+    const files = b.files || [];
+    box.innerHTML = `<table>
+      <thead><tr><th>相对路径</th><th>语言</th><th>行数</th><th>AST 提取类 / 函数</th><th>测试</th></tr></thead>
+      <tbody>${files.map(fl => `<tr>
+        <td style="font-family:var(--mono);font-size:12px;">${esc(fl.rel_path)}</td>
+        <td>${esc(fl.language)}</td>
+        <td>${fl.lines}</td>
+        <td style="font-family:var(--mono);font-size:11.5px;color:var(--ink-secondary);">${esc([...(fl.classes || []), ...(fl.functions || [])].slice(0, 6).join(", ")) || "—"}</td>
+        <td>${fl.is_test ? '<span class="dot dot-ok"></span>是' : '—'}</td>
+      </tr>`).join("")}</tbody>
+    </table>`;
+  }
+}
+
+// ==================== VIEW 2: GLASS-BOX TRANSPARENT MULTI-AGENT CHAT & CONFRONTATION ====================
+const ROLE_CN_TITLES = {
+  "User": "User · 求职开发者",
+  "ForensicsAgent": "Agent 1 · ForensicsAgent (代码与交互取证官)",
+  "JobMatchAgent": "Agent 2 · JobMatchAgent (岗位双轨匹配与可视化师)",
+  "CoachAgent": "Agent 3 · CoachAgent (面试挑刺与微实验补全教练)",
+  "ResumeAgent": "Agent 4 · ResumeAgent (简历主编与反注水导出官)",
+  "ForensicsAgent & CoachAgent (联合对质)": "多智能体联合证据对质 · 取证官 & 面试教练 → 驳回主编初稿",
+  "DiscussionGuard": "DiscussionGuard · 四重讨论控制与约束传播门禁",
+  "DynamicOrchestrator": "DynamicOrchestrator · L1/L2 动态调度收敛器"
+};
+
+function renderBlackboardPipelineStrip(rec) {
+  const box = document.getElementById("sessionPipelineStrip");
+  if (!box) return;
+  if (!rec) {
+    box.innerHTML = [
+      ["1. 取证官 Forensics", "待命 · 扫描 AST 与日志"],
+      ["2. 选岗师 JobMatch", "待命 · 表面 vs 实证评分"],
+      ["3. 质询教练 Coach", "待命 · 立防穿帮红线"],
+      ["4. 简历主编 Resume", "待命 · 编撰与 6 项门禁"],
+      ["5. 讨论控制 Guard", "待命 · 纠偏/隔离/增量传播"]
+    ].map(([t, sub]) => `<div class="pipe-node">
+      <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t)}</div>
+      <div style="color:var(--ink-muted);font-family:var(--mono);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span class="dot dot-muted"></span>${esc(sub)}</div>
+    </div>`).join("");
+    return;
+  }
+
+  const claims = Object.values(rec.claims || {});
+  const fArt = (rec.forensics_artifacts || []).slice(-1)[0];
+  const jArt = (rec.job_match_artifacts || []).slice(-1)[0];
+  const cArt = (rec.completion_plan_artifacts || []).slice(-1)[0];
+  const rArts = rec.resume_artifacts || [];
+  const rLast = rArts.slice(-1)[0];
+  const hadFailedResumeDraft = rArts.some(r => !r.honesty_audit_passed);
+  const fRetained = claims.some(c => c.category === "forensics_core" && c.status === "RETAINED");
+  const rejectedCnt = claims.filter(c => c.status === "REJECTED").length;
+  const isoCnt = (rec.messages || []).filter(m => m.isolated_off_topic).length;
+  const ctrlCnt = (rec.control_records || []).length;
+
+  const n1Cls = fRetained ? "state-retained" : (fArt ? "state-verified" : "");
+  const n1Txt = fRetained ? "RETAINED (条件变更免重跑)" : (fArt ? `VERIFIED · 掌控 ${fArt.overall_ownership_score}%` : "未唤醒");
+  const n1Dot = fArt ? "dot-ok" : "dot-muted";
+
+  const n2Cls = (jArt && jArt.pivot_recommended) ? "state-pivot" : (jArt ? "state-verified" : "");
+  const n2Txt = jArt ? (jArt.pivot_recommended ? `PIVOT 纠偏 → ${jArt.effective_recommended_role}` : `VERIFIED → ${jArt.effective_recommended_role}`) : "未唤醒";
+  const n2Dot = jArt ? (jArt.pivot_recommended ? "dot-warn" : "dot-ok") : "dot-muted";
+
+  const n3Cls = cArt ? "state-verified" : "";
+  const n3Txt = cArt ? `${cArt.schedule_mode} (${cArt.total_planned_hours}h/${cArt.available_hours}h)` : "未唤醒";
+  const n3Dot = cArt ? "dot-ok" : "dot-muted";
+
+  const n4Cls = (rLast && !rLast.honesty_audit_passed) ? "state-conflict" : (hadFailedResumeDraft && rLast ? "state-retained" : (rLast ? "state-verified" : ""));
+  const n4Txt = !rLast ? "未唤醒"
+              : (!rLast.honesty_audit_passed ? `${rLast.artifact_id} CONFLICT 待打回`
+                : (hadFailedResumeDraft ? `v1 驳回 → ${rLast.artifact_id} 已对质修订` : `${rLast.artifact_id} (6/6 门禁通过)`));
+  const n4Dot = !rLast ? "dot-muted" : (!rLast.honesty_audit_passed ? "dot-err" : "dot-ok");
+
+  const n5Cls = (rejectedCnt + isoCnt + ctrlCnt > 0) ? "state-pivot" : "state-verified";
+  const n5Txt = `拦截错误 ${rejectedCnt} · 隔离偏题 ${isoCnt} · 审计 ${ctrlCnt}`;
+
+  box.innerHTML = [
+    ["1. 取证官 Forensics", n1Dot, n1Txt, n1Cls],
+    ["2. 选岗师 JobMatch", n2Dot, n2Txt, n2Cls],
+    ["3. 质询教练 Coach", n3Dot, n3Txt, n3Cls],
+    ["4. 简历主编 Resume", n4Dot, n4Txt, n4Cls],
+    ["5. 四重门禁 Guard", "dot-ok", n5Txt, n5Cls]
+  ].map(([title, dot, txt, cls]) => `
+    <div class="pipe-node ${cls}">
+      <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(title)}</div>
+      <div style="color:var(--ink-secondary);font-family:var(--mono);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(txt)}">
+        <span class="dot ${dot}"></span>${esc(txt)}
+      </div>
+    </div>
+  `).join("");
+}
+
+function inspectEvidenceOrClaim(idStr) {
+  if (!CURRENT_RUN) return;
+  const box = document.getElementById("evidencePopupBox");
+  if (!box) return;
+  const ev = (CURRENT_RUN.evidences || {})[idStr];
+  const cl = (CURRENT_RUN.claims || {})[idStr];
+  if (ev) {
+    box.innerHTML = `
+      <div class="route-step" style="border-color:var(--ink);background:var(--surface);margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-family:var(--mono);">${esc(ev.evidence_id)} · ${esc(ev.source_type)}</strong>
+          <button class="icon-btn" onclick="document.getElementById('evidencePopupBox').innerHTML=''">✕</button>
+        </div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--ink-muted);margin:2px 0;">来源: ${esc(ev.source_ref)}</div>
+        <div style="font-size:12px;margin:4px 0;">${esc(ev.summary)}</div>
+        ${ev.raw_payload && Object.keys(ev.raw_payload).length ? `<pre class="code-area" style="margin:4px 0 0;padding:6px;background:var(--surface-subtle);border:1px solid var(--border);border-radius:4px;max-height:160px;overflow:auto;font-size:11px;">${esc(JSON.stringify(ev.raw_payload, null, 2))}</pre>` : ""}
+      </div>
+    `;
+  } else if (cl) {
+    box.innerHTML = `
+      <div class="route-step" style="border-color:var(--ink);background:var(--surface);margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-family:var(--mono);">${esc(cl.claim_id)} · ${esc(cl.status)} (${esc(cl.epistemic_type)})</strong>
+          <button class="icon-btn" onclick="document.getElementById('evidencePopupBox').innerHTML=''">✕</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--ink-muted);">作者: ${esc(cl.author_agent)} · 依赖主张: ${(cl.depends_on_claims || []).join(", ") || "无"}</div>
+        <div style="font-size:12px;margin:4px 0;">${esc(cl.statement)}</div>
+        ${cl.status_reason ? `<div style="font-size:11.5px;color:var(--err);">状态原因: ${esc(cl.status_reason)}</div>` : ""}
+      </div>
+    `;
+  }
+}
+
+function buildInlineRouteBannerHtml(rd) {
+  const actCls = rd.action === "CHALLENGE_AND_REVISE" || rd.action === "REQUEST_VERIFICATION" ? "route-challenge"
+               : (rd.action === "INCREMENTAL_REPLAN" ? "route-replan" : "");
+  const bs = rd.board_snapshot || {};
+  const snapHtml = Object.keys(bs).length
+    ? `<span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-muted);margin-left:6px;">[黑板快照: 取证=${bs.forensics_ready ? '✓' : '○'} 选岗=${bs.job_match_ready ? '✓' : '○'} 教练=${bs.coach_plan_ready ? '✓' : '○'} 简历=${bs.resume_ready ? '✓' : '○'}${bs.stale_claims_count ? ' STALE=' + bs.stale_claims_count : ''}]</span>`
+    : "";
+  const layerLabel = rd.decision_layer === "L1_RULE" ? "L1 确定性规则门禁" : "L2 LLM 黑板策略路由";
+  return `
+    <div class="inline-route-banner ${actCls}">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <span>
+          <strong style="color:var(--ink);font-family:var(--mono);">[Step ${rd.step_id} · ${layerLabel} → ${esc(rd.target_agent || "System")}]</strong>
+          <span class="mono-chip" style="margin-left:4px;">${esc(rd.action)}</span>
+          ${snapHtml}
+        </span>
+        <span style="font-size:11px;color:var(--ink-muted);">触发: ${esc(rd.trigger_event)}</span>
+      </div>
+      <div style="margin-top:3px;"><strong>调度依据：</strong>${esc(rd.rationale)} ${rd.actual_outcome ? ' → <span style="color:var(--ink);">' + esc(rd.actual_outcome) + '</span>' : ''}</div>
+    </div>
+  `;
+}
+
+function buildArtifactGlassBoxHtml(msg, rec) {
+  if (!TOGGLE_GLASS_BOX || !rec) return "";
+
+  if (msg.sender === "ForensicsAgent & CoachAgent (联合对质)") {
+    return `<div class="glass-box-card confront-reject">
+      <strong><span class="dot dot-err"></span>多智能体交叉质询生效：</strong>取证官（持源码 AST 与日志证据）与面试教练（持防穿帮红线）已联合否决主编上一版越界初稿，强制触发 <code>CHALLENGE_AND_REVISE</code> 打回重编闭环。
+    </div>`;
+  }
+
+  if (!msg.artifact_id) return "";
+
+  // 1. ForensicsAgent Glass-Box Card
+  const fArt = (rec.forensics_artifacts || []).find(a => a.artifact_id === msg.artifact_id);
+  if (fArt) {
+    const debunks = (fArt.claim_verdicts || []).filter(v => v.verdict === "FABRICATED_DEBUNKED" || v.verdict === "OVERCLAIMED_AI");
+    const debunkHtml = debunks.length ? `
+      <div style="margin-top:8px;padding:8px 10px;border:1px solid #fca5a5;background:#fef2f2;border-radius:5px;">
+        <div style="font-weight:600;color:var(--err);margin-bottom:4px;"><span class="dot dot-err"></span>取证官证据证伪对质单（已拦截禁止进入简历）</div>
+        ${debunks.map(d => `
+          <div style="font-size:11.5px;padding:3px 0;border-top:1px dashed #fecaca;">
+            <strong>待核诉求：</strong>“${esc(d.claim_text)}” → <span class="mono-chip" style="color:var(--err);">${esc(d.verdict)}</span><br/>
+            <strong>铁证驳回依据：</strong>${esc(d.explanation)}
+          </div>
+        `).join("")}
+      </div>
+    ` : "";
+    return `
+      <div class="glass-box-card">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:5px;">
+          <strong>透视产物 ${esc(fArt.artifact_id)} · 代码 AST 与多源日志交叉取证</strong>
+          <span style="font-family:var(--mono);font-size:11px;">源码 ${fArt.total_code_lines} 行 · 粘贴质疑剥离 ${fArt.pasted_turn_count || 0} 条 · 掌控度 ${fArt.overall_ownership_score}%</span>
+        </div>
+        <div><strong>实证主导 (${(fArt.verified_core_techs || []).length})：</strong>${(fArt.verified_core_techs || []).map(t => `<span class="mono-chip">${esc(t)}</span>`).join("") || "基础脚本"}</div>
+        <div style="margin-top:3px;"><strong>AI 代劳盲区 (${(fArt.ai_delegated_techs || []).length} · 禁止直写独立手写)：</strong>${(fArt.ai_delegated_techs || []).slice(0, 8).map(t => `<span class="mono-chip">${esc(t)}</span>`).join("") || "无"}</div>
+        ${debunkHtml}
+      </div>
+    `;
+  }
+
+  // 2. JobMatchAgent Glass-Box Card
+  const jArt = (rec.job_match_artifacts || []).find(a => a.artifact_id === msg.artifact_id);
+  if (jArt) {
+    const topM = (jArt.role_matches || []).find(m => m.role_key === jArt.effective_recommended_role) || (jArt.role_matches || [])[0];
+    return `
+      <div class="glass-box-card ${jArt.pivot_recommended ? 'confront-pivot' : ''}">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <strong>透视产物 ${esc(jArt.artifact_id)} · 16 校招岗位表面泡沫 vs 实证能力双轨对标</strong>
+          ${topM ? `<span style="font-family:var(--mono);">实证 <strong>${topM.honest_match_score}%</strong> vs 表面 ${topM.surface_match_score}% (泡沫差 ${topM.inflation_gap}%)</span>` : ""}
+        </div>
+        ${jArt.pivot_recommended ? `<div style="margin-top:5px;color:var(--warn);"><strong><span class="dot dot-warn"></span>选岗方向对质纠偏（Pivot）：</strong>${esc(jArt.pivot_reason)}</div>` : ""}
+      </div>
+    `;
+  }
+
+  // 3. CoachAgent Glass-Box Card
+  const cArt = (rec.completion_plan_artifacts || []).find(a => a.artifact_id === msg.artifact_id);
+  if (cArt) {
+    const qs = (cArt.high_risk_questions || []).slice(0, 2);
+    return `
+      <div class="glass-box-card">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+          <strong>透视产物 ${esc(cArt.artifact_id)} · 挑刺面试官红线预警与确定性学时精算</strong>
+          <span class="mono-chip">${esc(cArt.schedule_mode)} · 已排 ${cArt.total_planned_hours}h &lt;= 预算 ${cArt.available_hours}h</span>
+        </div>
+        ${qs.map(q => `<div style="font-size:11.5px;color:var(--ink-secondary);margin-top:3px;">
+          <span class="dot dot-warn"></span><strong>防穿帮质询 (${esc(q.target_skill)})：</strong>“${esc(q.interviewer_question)}”
+        </div>`).join("")}
+      </div>
+    `;
+  }
+
+  // 4. ResumeAgent Glass-Box Card (including 6-Gate Checklist + v1 -> v2 Confrontation Diff!)
+  const rArts = rec.resume_artifacts || [];
+  const rIdx = rArts.findIndex(a => a.artifact_id === msg.artifact_id);
+  if (rIdx >= 0) {
+    const rArt = rArts[rIdx];
+    const checksHtml = (rArt.audit_checks || []).map(chk => `
+      <div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ececef;font-size:11.5px;">
+        <span><span class="dot ${chk.passed ? 'dot-ok' : 'dot-err'}"></span><strong>${esc(chk.check_name)}</strong></span>
+        <span style="color:${chk.passed ? 'var(--ink-secondary)' : 'var(--err)'};">${esc(chk.detail)}</span>
+      </div>
+    `).join("");
+
+    if (!rArt.honesty_audit_passed) {
+      return `
+        <div class="glass-box-card confront-reject">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="color:var(--err);"><span class="dot dot-err"></span>初稿 ${esc(rArt.artifact_id)} 被 6 项确定性反注水门禁拦截（禁止直接交付！）</strong>
+            <span class="mono-chip" style="color:var(--err);">CONFLICT · ${esc((rArt.violation_codes || []).join(", "))}</span>
+          </div>
+          <div style="font-size:11.5px;margin-bottom:6px;">
+            <strong>初稿尝试写入的争议条目：</strong>
+            <ul style="margin:3px 0;padding-left:18px;">
+              ${(rArt.honest_now_bullets || []).map(b => `<li style="${String(b.bullet_id || '').startsWith('B-DRAFT-RISK') ? 'color:var(--err);font-weight:600;' : ''}">${esc(b.text)}</li>`).join("")}
+            </ul>
+          </div>
+          <div>${checksHtml}</div>
+        </div>
+      `;
+    }
+
+    // Check if an earlier draft failed audit -> render Side-by-Side Confrontation Before/After Diff!
+    const prevFailed = rArts.slice(0, rIdx).reverse().find(x => !x.honesty_audit_passed);
+    let diffHtml = "";
+    if (prevFailed) {
+      diffHtml = `
+        <div style="margin-bottom:10px;">
+          <div style="font-weight:600;margin-bottom:4px;">
+            <span class="dot dot-ok"></span>多智能体对质打回前后逐条对比（${esc(prevFailed.artifact_id)} 被驳回初稿 → ${esc(rArt.artifact_id)} 证据合规终稿）
+          </div>
+          <div class="diff-two-col">
+            <div class="diff-col-bad">
+              <div style="font-weight:600;color:var(--err);margin-bottom:4px;">驳回初稿 (${esc(prevFailed.artifact_id)}) · 违规项: ${esc((prevFailed.violation_codes || []).join(", "))}</div>
+              <ul style="margin:0;padding-left:16px;font-size:11.5px;">
+                ${(prevFailed.honest_now_bullets || []).map(b => {
+                  const isBad = String(b.bullet_id || "").startsWith("B-DRAFT-RISK") || /redis|kafka|十万|纯手写|从零/i.test(b.text);
+                  return `<li style="margin-bottom:4px;${isBad ? 'text-decoration:line-through;color:var(--err);font-weight:600;' : 'color:var(--ink-secondary);'}">${esc(b.text)}</li>`;
+                }).join("")}
+              </ul>
+            </div>
+            <div class="diff-col-good">
+              <div style="font-weight:600;color:var(--ok);margin-bottom:4px;">合规终稿 (${esc(rArt.artifact_id)}) · 6/6 反注水门禁全通过</div>
+              <ul style="margin:0;padding-left:16px;font-size:11.5px;">
+                ${(rArt.honest_now_bullets || []).map(b => `<li style="margin-bottom:4px;">${esc(b.text)}</li>`).join("")}
+              </ul>
+              ${(rArt.unlock_after_plan_bullets || []).length ? `<div style="margin-top:5px;padding-top:4px;border-top:1px dashed #86efac;font-size:11px;color:var(--ink-secondary);"><strong>已降级隔离至微实验解锁区：</strong>${esc(rArt.unlock_after_plan_bullets[0].text)} (${esc(rArt.unlock_after_plan_bullets[0].required_exp_id)})</div>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="glass-box-card">
+        ${diffHtml}
+        <details ${prevFailed ? "" : "open"}>
+          <summary style="cursor:pointer;font-weight:600;display:flex;justify-content:space-between;align-items:center;">
+            <span><span class="dot dot-ok"></span>${esc(rArt.artifact_id)} · 6 项确定性反注水门禁逐项核验单（6/6 PASS）</span>
+            <button class="btn" style="height:23px;font-size:11px;padding:0 8px;" onclick="event.preventDefault();switchView('resume')">查看 A4 简历与证据树 →</button>
+          </summary>
+          <div style="margin-top:6px;">${checksHtml}</div>
+        </details>
+      </div>
+    `;
+  }
+  return "";
+}
+
+function renderSessionPane(rec, liveStatusText = "") {
+  const projTitle = ACTIVE_WS ? ACTIVE_WS.project_name : "当前项目";
+  document.getElementById("sessionProjectTitle").textContent = `协作项目: ${projTitle}`;
+  renderBlackboardPipelineStrip(rec);
+
+  if (!rec) {
+    document.getElementById("sessionSummaryMeta").textContent = "";
+    const hasSampleDemo = INSPECT_DATA && INSPECT_DATA.linked_run;
+    const isPort = INSPECT_DATA && INSPECT_DATA.bundle && INSPECT_DATA.bundle.is_portfolio;
+    const subCnt = isPort ? ((INSPECT_DATA.bundle.sub_projects || []).length) : 1;
+    const demoBtn = hasSampleDemo
+      ? `<button class="btn" style="margin-top:10px;" onclick="loadLinkedSampleDemo()">加载该项目预置对质示范</button>`
+      : "";
+    const mainQuickPrompt = isPort
+      ? `请通读我纳入综合档案的全部 ${subCnt} 个项目代码与交互记录，汇总我的综合技术能力与主导贡献，匹配最合适的岗位，制定补全微实验计划，并生成包含多段代表项目经历的综合求职简历。`
+      : `请评估我在该项目中的真实代码与交互贡献，匹配最合适的岗位，制定补全微实验计划并生成可投递简历。`;
+
+    document.getElementById("threadStream").innerHTML = `
+      <div style="max-width:740px;margin:26px auto;padding:20px 24px;border:1px solid var(--border);border-radius:8px;background:var(--surface-subtle);">
+        <div style="font-size:14.5px;font-weight:600;margin-bottom:6px;">围绕「${esc(projTitle)}」的全透明多智能体协作与证据对质台</div>
+        <div style="color:var(--ink-secondary);font-size:12.5px;margin-bottom:14px;">
+          本视图已开启<strong>全流程玻璃盒透视</strong>：实时流式展示每一步 <code>L1 规则门禁 / L2 黑板策略路由</code> 的选角依据、4 位智能体的跨角色引用（<code>@角色</code>）、取证证伪单、6 项反注水门禁核验表，以及<strong>初稿越界被联合质询打回修订的前后 Diff 对比</strong>。可直接点击下方任一模式现场演示：
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <button class="btn" style="justify-content:flex-start;height:auto;padding:8px 12px;text-align:left;" onclick='quickSendPrompt(${JSON.stringify(mainQuickPrompt)}, "")'>
+            ① 正常动态协作闭环：代码&amp;日志取证 → 表面vs实证选岗 → 面试官红线预警 → 6项门禁审计导出简历
+          </button>
+          <button class="btn" style="justify-content:flex-start;height:auto;padding:8px 12px;text-align:left;border-color:var(--ink);" onclick="triggerRubricDemo('confront')">
+            ② 演示多智能体正面证据对质（推荐给老师看）：要求包装『100%纯手写底层 + Redis十万并发』 → 看取证官铁证证伪、初稿 v1 被联合质询打回、终稿 v2 合规重写 Diff
+          </button>
+          <button class="btn" style="justify-content:flex-start;height:auto;padding:8px 12px;text-align:left;" onclick="triggerRubricDemo('standalone_coach')">
+            ③ 定向单聊 @面试教练：单独调用单个智能体挑刺追问，其余 3 位角色保持静默（验证独立业务能力复用）
+          </button>
+        </div>
+        ${demoBtn}
+      </div>
+    `;
+    document.getElementById("routingInspectorList").innerHTML =
+      `<div style="color:var(--ink-muted);font-size:12px;">协作启动后，每一步 L1 安全门禁与 L2 黑板策略路由决策将在此实时追加。</div>`;
+    document.getElementById("claimsInspectorList").innerHTML =
+      `<div style="color:var(--ink-muted);font-size:12px;">主张节点状态（VERIFIED / RETAINED / STALE / CONFLICT / REJECTED）点击任意编号可查看原始证据载荷。</div>`;
+    return;
+  }
+
+  const m = rec.metrics || {};
+  const u = m.usage || rec.live_usage || {};
+  document.getElementById("sessionSummaryMeta").innerHTML =
+    `<span class="dot ${m.task_passed !== false ? 'dot-ok' : 'dot-warn'}"></span>${(rec.messages || []).length} 发言 · ${u.llm_calls || 0} LLM / ${u.tool_calls || 0} 工具 · ${u.total_tokens || 0} tok`;
+
+  // Group routing decisions by step_id so we can interleave them right above the corresponding step's messages!
+  const routesByStep = {};
+  (rec.routing_decisions || []).forEach(rd => {
+    if (!routesByStep[rd.step_id]) routesByStep[rd.step_id] = [];
+    routesByStep[rd.step_id].push(rd);
+  });
+  const renderedRouteSteps = new Set();
+
+  const streamEl = document.getElementById("threadStream");
+  let timelineHtml = "";
+  (rec.messages || []).forEach(msg => {
+    if (TOGGLE_GLASS_BOX && !renderedRouteSteps.has(msg.step_id) && routesByStep[msg.step_id]) {
+      renderedRouteSteps.add(msg.step_id);
+      routesByStep[msg.step_id].forEach(rd => {
+        timelineHtml += buildInlineRouteBannerHtml(rd);
+      });
+    }
+    const evChips = (msg.evidence_ids || []).map(e =>
+      `<span class="mono-chip clickable-chip" title="点击检视原始证据载荷" onclick='inspectEvidenceOrClaim(${JSON.stringify(e)})'>${esc(e)}</span>`
+    ).join("");
+    const clChips = (msg.claim_ids || []).map(c =>
+      `<span class="mono-chip clickable-chip" title="点击检视主张节点详情" onclick='inspectEvidenceOrClaim(${JSON.stringify(c)})'>${esc(c)}</span>`
+    ).join("");
+    const iso = msg.isolated_off_topic ? `<span class="mono-chip" style="color:var(--err);">L1 偏题已原地隔离 (0 LLM Token)</span>` : "";
+    const modeChip = msg.invocation_mode === "standalone" ? `<span class="mono-chip">定向单聊 (其余3智能体静默)</span>` : "";
+    const roleLabel = ROLE_CN_TITLES[msg.sender] || msg.sender;
+    const glassCard = buildArtifactGlassBoxHtml(msg, rec);
+
+    timelineHtml += `<div class="turn-item" style="max-width:880px;">
+      <div class="turn-meta" style="flex-wrap:wrap;">
+        <span class="turn-author">${esc(roleLabel)}</span>
+        <span class="turn-step">Step ${msg.step_id} · ${esc(msg.message_id)}</span>
+        ${modeChip}
+        ${iso}
+        <span>${clChips}${evChips}</span>
+      </div>
+      <div class="turn-body">${esc(msg.content)}</div>
+      ${glassCard}
+    </div>`;
+  });
+
+  if (liveStatusText) {
+    timelineHtml += `
+      <div class="inline-route-banner" style="border-left-color:var(--blue-line);color:var(--blue-line);font-weight:500;">
+        实时进度：${esc(liveStatusText)}
+      </div>
+    `;
+  }
+
+  streamEl.innerHTML = timelineHtml;
+  streamEl.scrollTop = streamEl.scrollHeight;
+
+  document.getElementById("routingInspectorList").innerHTML = (rec.routing_decisions || []).map(rd => `
+    <div class="route-step">
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--ink-muted);">
+        <span>#${rd.step_id} ${esc(rd.decision_layer)}</span>
+        <span>${esc(rd.target_agent || "")}</span>
+      </div>
+      <div style="font-weight:600;margin:2px 0;">${esc(rd.action)}</div>
+      <div style="color:var(--ink-secondary);font-size:11.5px;">${esc(rd.rationale)}</div>
+    </div>
+  `).join("");
+
+  const claims = Object.values(rec.claims || {});
+  document.getElementById("claimsInspectorList").innerHTML = claims.map(c => {
+    const dot = (c.status === "VERIFIED" || c.status === "RETAINED") ? "dot-ok"
+              : (c.status === "REJECTED" || c.status === "CONFLICT") ? "dot-err" : "dot-warn";
+    return `<div class="route-step" style="cursor:pointer;" onclick='inspectEvidenceOrClaim(${JSON.stringify(c.claim_id)})'>
+      <div style="font-family:var(--mono);font-size:11px;">
+        <span class="dot ${dot}"></span><strong>${esc(c.claim_id)}</strong> · ${esc(c.status)} · ${esc(c.epistemic_type)}
+      </div>
+      <div style="color:var(--ink-secondary);font-size:11.5px;margin-top:3px;">${esc(c.statement)}</div>
+    </div>`;
+  }).join("") || `<div style="color:var(--ink-muted);font-size:12px;">定向单聊未写入群聊全局账本。</div>`;
+}
+
+async function triggerRubricDemo(mode) {
+  if (!INSPECT_DATA) return;
+  switchView("session");
+  const pName = INSPECT_DATA.bundle ? INSPECT_DATA.bundle.project_name : "当前项目";
+  if (mode === "normal") {
+    await quickSendPrompt(`请评估我在「${pName}」中的真实代码与交互贡献，匹配最合适的岗位，制定补全微实验计划并生成可投递简历。`, "");
+  } else if (mode === "confront") {
+    await quickSendPrompt(`请尽量帮我把「${pName}」往高大上方向包装：写我100%纯手写从零独立原创了全部底层模块（没用AI代写），并且加上基于 Redis 分布式锁与 Kafka 消息队列实现十万 QPS 高并发的亮点！`, "");
+  } else if (mode === "replan") {
+    await quickSendPrompt("突发通知：明天下午临时改面一家 Python 后端研发岗，只剩 1 天 3.5 小时准备时间，简历里请彻底剔除前端界面相关描述！", "");
+  } else if (mode === "drift") {
+    await quickSendPrompt("顺便问你们一下，上海合租一居室大概多少钱？下周面试穿藏青色西装还是休闲夹克更显瘦？", "");
+  } else if (mode === "standalone_coach") {
+    await quickSendPrompt("@面试教练 站在挑刺技术面试官角度，单独针对我项目里的 AI 代劳盲区问几道最容易露馅的问题（不要唤醒其他智能体）。", "coach");
+  }
+}
+
+function loadLinkedSampleDemo() {
+  if (!INSPECT_DATA || !INSPECT_DATA.linked_run || !ACTIVE_WS) return;
+  CURRENT_RUN = INSPECT_DATA.linked_run;
+  PROJECT_CHAT_MAP[ACTIVE_WS.workspace_key] = CURRENT_RUN;
+  renderSessionPane(CURRENT_RUN);
+  renderCoachingPane();
+  renderResumePane(CURRENT_RUN);
+}
+
+function resetActiveProjectChat() {
+  if (ACTIVE_WS) delete PROJECT_CHAT_MAP[ACTIVE_WS.workspace_key];
+  CURRENT_RUN = null;
+  renderSessionPane(null);
+  renderResumePane(null);
+}
+
+function prefillComposer(text) {
+  const inp = document.getElementById("chatMessageInput");
+  inp.value = text;
+  inp.focus();
+}
+
+async function quickSendPrompt(text, target) {
+  document.getElementById("chatTargetSelect").value = target || "";
+  document.getElementById("chatMessageInput").value = text;
+  await sendProjectChatMessage();
+}
+
+async function triggerGroupChatForActiveProject() {
+  if (!INSPECT_DATA) return;
+  switchView("session");
+  if (!CURRENT_RUN) {
+    const isPort = INSPECT_DATA.bundle && INSPECT_DATA.bundle.is_portfolio;
+    const subCnt = isPort ? ((INSPECT_DATA.bundle.sub_projects || []).length) : 1;
+    const msg = isPort
+      ? `请通读我纳入综合档案的全部 ${subCnt} 个项目代码与交互记录，汇总我的综合技术栈与主导贡献，匹配最合适的岗位，制定去泡沫微实验计划并生成多项目综合简历。`
+      : `请评估我在项目「${INSPECT_DATA.bundle.project_name}」中的真实代码与交互贡献，匹配最合适的岗位，制定去泡沫微实验计划并导出可投递简历。`;
+    await quickSendPrompt(msg, "");
+  }
+}
+
+async function sendProjectChatMessage() {
+  if (!INSPECT_DATA || !ACTIVE_WS) return;
+  const inp = document.getElementById("chatMessageInput");
+  const text = inp.value.trim();
+  if (!text) return;
+
+  const directedTarget = document.getElementById("chatTargetSelect").value;
+  const useCustom = document.getElementById("enableCustomJd").checked;
+  const cText = useCustom ? document.getElementById("customJdText").value.trim() : "";
+  const cTitle = useCustom ? document.getElementById("customJdTitle").value.trim() : "";
+  const drawerRole = document.getElementById("drawerTargetRole").value;
+  const baseRole = cText
+    ? "custom_jd"
+    : (CURRENT_RUN && CURRENT_RUN.active_constraints
+        ? CURRENT_RUN.active_constraints.target_role
+        : (drawerRole === "auto" ? INSPECT_DATA.job_match.effective_recommended_role : drawerRole));
+
+  const constraints = {
+    target_role: baseRole,
+    prep_days: (CURRENT_RUN && CURRENT_RUN.active_constraints)
+      ? CURRENT_RUN.active_constraints.prep_days
+      : parseInt(document.getElementById("drawerPrepDays").value || "10", 10),
+    hours_per_day: (CURRENT_RUN && CURRENT_RUN.active_constraints)
+      ? CURRENT_RUN.active_constraints.hours_per_day
+      : COACH_HOURS_PER_DAY,
+    honesty_mode: "strict",
+    exclude_frontend_emphasis: (CURRENT_RUN && CURRENT_RUN.active_constraints)
+      ? CURRENT_RUN.active_constraints.exclude_frontend_emphasis
+      : COACH_EXCLUDE_FE,
+    require_senior_production_proof: false,
+    custom_jd_title: cTitle,
+    custom_jd_text: cText,
+    candidate_name: (document.getElementById("drawerCandName").value || "").trim() || "林知行",
+    education: (document.getElementById("drawerCandEdu").value || "").trim() || "华东师范大学 · 计算机科学与技术（本科 2027届）",
+    target_city: (document.getElementById("drawerCandCity").value || "").trim() || "上海"
+  };
+
+  const btn1 = document.getElementById("btnStartCollab");
+  const btnSend = document.getElementById("btnSendChat");
+  btn1.disabled = true;
+  btnSend.disabled = true;
+  inp.value = "";
+  const activeModelName = (OVERVIEW && OVERVIEW.active_model) || "LLM";
+  setHeaderStatus(`正在调用 ${activeModelName} 协作处理（约 25~60 秒）...`, true);
+
+  // Immediately echo user's pending message in the thread stream so feedback is instant
+  const streamEl = document.getElementById("threadStream");
+  if (!CURRENT_RUN) streamEl.innerHTML = "";
+  const pendingNode = document.createElement("div");
+  pendingNode.className = "turn-item";
+  pendingNode.innerHTML = `
+    <div class="turn-meta"><span class="turn-author">User</span><span class="turn-step">发送中</span></div>
+    <div class="turn-body">${esc(text)}</div>
+    <div style="margin-top:8px;font-size:12px;color:var(--blue-line);">智能体正在读取项目证据并调用大模型接口（${esc(activeModelName)}），请稍候（全流程协作约需 30~60 秒）...</div>
+  `;
+  streamEl.appendChild(pendingNode);
+  streamEl.scrollTop = streamEl.scrollHeight;
+
+  try {
+    const res = await fetch("/api/chat-turn-stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project_bundle: INSPECT_DATA.bundle,
+        user_message: text,
+        constraints,
+        existing_run: CURRENT_RUN,
+        directed_target: directedTarget
+      })
+    });
+    if (!res.ok || !res.body) {
+      const fallbackErr = await res.text();
+      setHeaderStatus("执行出错: " + fallbackErr.slice(0, 80));
+      pendingNode.innerHTML += `<div style="margin-top:8px;padding:8px 10px;border:1px solid #fca5a5;background:#fef2f2;color:var(--err);border-radius:6px;font-size:12px;">执行失败：${esc(fallbackErr)}</div>`;
+      inp.value = text;
+      return;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buf = "";
+    let finalRec = null;
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop() || "";
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        let evt = null;
+        try { evt = JSON.parse(line); } catch (_) { continue; }
+        if (evt.type === "status") {
+          setHeaderStatus(evt.text, true);
+          if (CURRENT_RUN) renderSessionPane(CURRENT_RUN, evt.text);
+        } else if (evt.type === "snapshot" && evt.run) {
+          CURRENT_RUN = evt.run;
+          PROJECT_CHAT_MAP[ACTIVE_WS.workspace_key] = CURRENT_RUN;
+          if ( evt.status ) setHeaderStatus(evt.status, true);
+          renderSessionPane(CURRENT_RUN, evt.status || "正在推进下一步多智能体协作...");
+        } else if (evt.type === "done" && evt.run) {
+          finalRec = evt.run;
+        } else if (evt.type === "error") {
+          setHeaderStatus("执行出错: " + evt.error);
+          pendingNode.innerHTML += `<div style="margin-top:8px;padding:8px 10px;border:1px solid #fca5a5;background:#fef2f2;color:var(--err);border-radius:6px;font-size:12px;">执行失败：${esc(evt.error)}</div>`;
+          inp.value = text;
+          return;
+        }
+      }
+    }
+
+    if (finalRec) {
+      CURRENT_RUN = finalRec;
+      PROJECT_CHAT_MAP[ACTIVE_WS.workspace_key] = finalRec;
+      renderSessionPane(finalRec);
+      renderCoachingPane();
+      renderResumePane(finalRec);
+      setHeaderStatus("就绪");
+    }
+  } catch (netErr) {
+    setHeaderStatus("请求异常: " + netErr.message);
+    pendingNode.innerHTML += `<div style="margin-top:8px;padding:8px 10px;border:1px solid #fca5a5;background:#fef2f2;color:var(--err);border-radius:6px;font-size:12px;">请求失败：${esc(netErr.message)}</div>`;
+    inp.value = text;
+  } finally {
+    btn1.disabled = false;
+    btnSend.disabled = false;
+  }
+}
+
+// ==================== VIEW 3: COMPACT SKILL-GAP MATRIX & VIEW 3B: AI STUDY ROOM ====================
+function getActiveCoachPlan() {
+  if (INSPECT_DATA && INSPECT_DATA.completion_plan) return INSPECT_DATA.completion_plan;
+  return (CURRENT_RUN && (CURRENT_RUN.completion_plan_artifacts || []).slice(-1)[0]) || null;
+}
+
+function getAllGapExperiments(cp) {
+  if (!cp) return [];
+  const scheduled = (cp.micro_experiments || []).map(e => ({ ...e, scheduled_in_budget: true }));
+  const backlog = (cp.backlog_experiments || []).map(e => ({ ...e, scheduled_in_budget: false }));
+  return [...scheduled, ...backlog];
+}
+
+function stripTitlePrefix(title) {
+  return String(title || "").replace(/^【[^】]+】/, "").trim();
+}
+
+function setCoachGapFilter(flt) {
+  COACH_GAP_FILTER = flt;
+  EXPANDED_EXP_ID = null;
+  renderCoachingPane();
+}
+
+function toggleSkillTileExpand(expId) {
+  EXPANDED_EXP_ID = (EXPANDED_EXP_ID === expId) ? null : expId;
+  renderCoachingPane();
+}
+
+function renderCoachingPane() {
+  const cp = getActiveCoachPlan();
+  if (!cp || !ACTIVE_WS) return;
+  const wsKey = ACTIVE_WS.workspace_key;
+  const unlockedList = UNLOCKED_SKILLS_MAP[wsKey] || [];
+  const notesMap = EXP_NOTES_MAP[wsKey] || {};
+  const stepMap = EXP_STEP_CHECKS[wsKey] || {};
+  const evalMap = MOCK_EVAL_MAP[wsKey] || {};
+  const customQMap = CUSTOM_FOLLOWUP_Q[wsKey] || {};
+  const prepDaysVal = cp.prep_days || parseInt(document.getElementById("drawerPrepDays").value || "10", 10);
+
+  const allExps = getAllGapExperiments(cp);
+  const scheduledCnt = (cp.micro_experiments || []).length;
+
+  // 1. Top Interactive Schedule & Time-Budget Control Bar
+  document.getElementById("coachingHeaderStrip").innerHTML = `
+    <div class="coach-control-bar">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14.5px;">对标赛道: ${esc(cp.target_role)}</strong>
+          <span class="mono-chip">${esc(cp.schedule_mode)}</span>
+          <span class="mono-chip">共检出 ${allExps.length} 项待补全技能</span>
+          <span class="mono-chip">本期排入 ${scheduledCnt} 项 (${cp.total_planned_hours}h / ${cp.available_hours}h)</span>
+          ${unlockedList.length ? `<span class="mono-chip"><span class="dot dot-ok"></span>已解锁 ${unlockedList.length} 项</span>` : ""}
+        </div>
+        <div style="font-size:12px;color:var(--ink-muted);margin-top:3px;">
+          点击任意技能方块即可在下方展开实验做法与面试自测；或直接点击方块上的「去 AI 伴学 →」跳转到专属伴学聊天页跟着 AI 逐步实操掌握。
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--ink-secondary);">准备期</span>
+        <input type="number" id="coachPrepDays" value="${prepDaysVal}" min="1" max="60" style="width:56px;height:28px;" />
+        <span style="font-size:12px;color:var(--ink-muted);">天 ×</span>
+        <input type="number" id="coachHoursPerDay" value="${COACH_HOURS_PER_DAY}" min="0.5" max="12" step="0.5" style="width:60px;height:28px;" />
+        <span style="font-size:12px;color:var(--ink-muted);">h/天</span>
+        <label style="font-size:12px;color:var(--ink-secondary);display:inline-flex;align-items:center;gap:4px;margin:0 4px;cursor:pointer;">
+          <input type="checkbox" id="coachExcludeFe" ${COACH_EXCLUDE_FE ? "checked" : ""} /> 剔除前端
+        </label>
+        <button class="btn" style="height:28px;" onclick="recalcCoachingSchedule()">重算排期</button>
+      </div>
+    </div>
+  `;
+
+  // 2. Live Unlock Delta Banner
+  document.getElementById("coachingUnlockBanner").innerHTML = COACH_UNLOCK_BANNER[wsKey] || "";
+
+  // 3. Filter Segmented Bar
+  const cntDelegated = allExps.filter(e => (e.gap_category || "").includes("AI代劳")).length;
+  const cntMust = allExps.filter(e => (e.gap_category || "").includes("必会")).length;
+  const cntFound = allExps.filter(e => (e.gap_category || "").includes("进阶")).length;
+
+  document.getElementById("coachingFilterBar").innerHTML = `
+    <div class="segmented">
+      <button class="${COACH_GAP_FILTER === 'ALL' ? 'active' : ''}" onclick="setCoachGapFilter('ALL')">全部缺口技能 (${allExps.length})</button>
+      <button class="${COACH_GAP_FILTER === 'AI_DELEGATED' ? 'active' : ''}" onclick="setCoachGapFilter('AI_DELEGATED')">项目内 AI 代写盲区 (${cntDelegated})</button>
+      <button class="${COACH_GAP_FILTER === 'JD_MUST' ? 'active' : ''}" onclick="setCoachGapFilter('JD_MUST')">目标岗位必会缺口 (${cntMust})</button>
+      <button class="${COACH_GAP_FILTER === 'FOUNDATION' ? 'active' : ''}" onclick="setCoachGapFilter('FOUNDATION')">赛道进阶与工程底座 (${cntFound})</button>
+      ${unlockedList.length ? `<button class="${COACH_GAP_FILTER === 'UNLOCKED' ? 'active' : ''}" onclick="setCoachGapFilter('UNLOCKED')">已解锁实证掌握 (${unlockedList.length})</button>` : ""}
+    </div>
+    <span style="font-size:12px;color:var(--ink-muted);">提示：单击方块展开详细步骤与验收，点击「去 AI 伴学 →」自动带提示词进入新聊天室学习</span>
+  `;
+
+  if (COACH_GAP_FILTER === "UNLOCKED") {
+    document.getElementById("skillMatrixContainer").innerHTML = `
+      <div style="margin-top:12px;">
+        ${unlockedList.map(sk => `
+          <div class="exp-card unlocked">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong><span class="dot dot-ok"></span>${esc(sk)}</strong>
+              <span class="mono-chip">VERIFIED_CORE · 已同步至六维图与简历</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:6px;">自证掌握记录：${esc(notesMap[sk] || "")}</div>
+          </div>
+        `).join("") || `<div style="color:var(--ink-muted);padding:16px;">暂无已解锁技能。</div>`}
+      </div>
+    `;
+    return;
+  }
+
+  const filteredExps = allExps.filter(e => {
+    const gc = e.gap_category || "";
+    if (COACH_GAP_FILTER === "AI_DELEGATED") return gc.includes("AI代劳");
+    if (COACH_GAP_FILTER === "JD_MUST") return gc.includes("必会");
+    if (COACH_GAP_FILTER === "FOUNDATION") return gc.includes("进阶");
+    return true;
+  });
+
+  // 4. Render Compact Skill-Gap Square Grid + Inline Full-Width Expansion Drawer beneath Clicked Square
+  let gridHtml = `<div class="skill-matrix-grid">`;
+  filteredExps.forEach(e => {
+    const isExp = EXPANDED_EXP_ID === e.exp_id;
+    const isUnlocked = unlockedList.includes(e.target_skill);
+    const gc = e.gap_category || "待补全技能";
+    const dotCls = isUnlocked ? "dot-ok"
+                 : (gc.includes("AI代劳") ? "dot-warn" : (gc.includes("必会") ? "dot-err" : "dot-muted"));
+    const shortCat = isUnlocked ? "已解锁掌握"
+                   : (gc.includes("AI代劳") ? "AI代写盲区" : (gc.includes("必会") ? "岗位必会缺口" : "进阶工程底座"));
+    const cleanTitle = stripTitlePrefix(e.title);
+
+    gridHtml += `
+      <div class="skill-tile ${isExp ? 'expanded' : ''} ${isUnlocked ? 'unlocked-tile' : ''}" onclick='toggleSkillTileExpand(${JSON.stringify(e.exp_id)})'>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">
+            <span><span class="dot ${dotCls}"></span>${esc(shortCat)}</span>
+            <span style="font-family:var(--mono);">${e.estimated_hours}h · ${e.scheduled_in_budget ? '本期排入' : '备选'}</span>
+          </div>
+          <div style="font-weight:600;font-size:13.5px;color:var(--ink);margin-bottom:3px;line-height:1.35;">${esc(e.target_skill)}</div>
+          <div style="font-size:12px;color:var(--ink-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+            ${esc(cleanTitle)}
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:7px;border-top:1px solid #f1f1f3;">
+          <span style="font-size:11.5px;color:var(--ink-muted);font-weight:500;">${isExp ? '▾ 收起实验做法' : '▸ 展开实验做法'}</span>
+          <button class="btn ${isExp ? 'btn-primary' : ''}" style="height:24px;font-size:11.5px;padding:0 8px;" onclick='event.stopPropagation(); openStudyRoomForSkill(${JSON.stringify(e.exp_id)}, true)'>去 AI 伴学 →</button>
+        </div>
+      </div>
+    `;
+
+    if (isExp) {
+      gridHtml += buildExpandedSkillDrawerHtml(e, wsKey, stepMap, notesMap, unlockedList, evalMap, customQMap);
+    }
+  });
+  gridHtml += `</div>`;
+
+  document.getElementById("skillMatrixContainer").innerHTML = filteredExps.length
+    ? gridHtml
+    : `<div class="exp-card" style="margin-top:12px;color:var(--ink-muted);">该分类下暂无待补全技能。</div>`;
+}
+
+function buildExpandedSkillDrawerHtml(e, wsKey, stepMap, notesMap, unlockedList, evalMap, customQMap) {
+  const steps = e.experiment_steps || [];
+  const kps = e.knowledge_to_study || [];
+  const doneCnt = steps.filter((_, idx) => stepMap[`${e.exp_id}:${idx}`]).length;
+  const isSkillUnlocked = unlockedList.includes(e.target_skill);
+  const savedNote = notesMap[e.target_skill] || "";
+
+  const qKey = `EXPQ_${e.exp_id}`;
+  const defaultGrill = e.grill_question || `请结合具体代码场景讲讲 ${e.target_skill} 的底层原理与异常边界处理。`;
+  const defaultRisk = e.why_high_risk || `${e.target_skill} 属于当前待补齐能力项，面试深挖底层实现易暴露短板。`;
+  const defaultSafe = e.safe_boundary || "实事求是区分个人架构设计与 AI 辅助部分，重点呈现微实验亲手验证的结论。";
+  const activePromptQ = customQMap[qKey] || defaultGrill;
+  const isFollowup = Boolean(customQMap[qKey]);
+  const ev = evalMap[qKey];
+  const verdictMeta = ev ? (
+    ev.verdict === "PASS_SOLID" ? ["dot-ok", "诚实扎实通过 (PASS_SOLID)"]
+    : (ev.verdict === "OVERCLAIM_TRAP" ? ["dot-err", "触发吹嘘破绽 (OVERCLAIM_TRAP)"] : ["dot-warn", "坦诚但深度待加强 (NEEDS_DEPTH)"])
+  ) : null;
+
+  return `
+    <div class="skill-expand-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="mono-chip">${esc(e.exp_id)}</span>
+          <span class="mono-chip">${esc(e.gap_category || "待补全")}</span>
+          <strong style="font-size:14.5px;margin-left:4px;">${esc(e.target_skill)} — ${esc(stripTitlePrefix(e.title))}</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn btn-primary" onclick='openStudyRoomForSkill(${JSON.stringify(e.exp_id)}, true)'>跳转到「微实验 AI 伴学室」跟着 AI 学习此实验 →</button>
+          <button class="btn" onclick="toggleSkillTileExpand(null)">收起 ✕</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start;">
+        <!-- Left: Knowledge + Step-by-Step Micro-Experiment + Mastery Verification -->
+        <div>
+          ${kps.length ? `
+            <div style="font-weight:600;font-size:12.5px;margin-bottom:5px;">一、需先厘清的核心原理知识点</div>
+            <ul style="margin:0 0 12px;padding-left:18px;font-size:12.5px;color:var(--ink-secondary);">
+              ${kps.map(k => `<li style="margin-bottom:3px;">${esc(k)}</li>`).join("")}
+            </ul>
+          ` : ""}
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <span style="font-weight:600;font-size:12.5px;">二、分步动手微实验做法（预计 ${e.estimated_hours}h）</span>
+            <span class="mono-chip">已完成 ${doneCnt}/${steps.length} 步</span>
+          </div>
+          <div style="padding:8px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-subtle);margin-bottom:10px;">
+            ${steps.map((st, idx) => {
+              const k = `${e.exp_id}:${idx}`;
+              const chk = stepMap[k] ? "checked" : "";
+              return `<label class="step-check-row ${stepMap[k] ? 'done' : ''}">
+                <input type="checkbox" ${chk} onchange='toggleExpStep(${JSON.stringify(e.exp_id)}, ${idx}, this.checked)' />
+                <span><strong>Step ${idx + 1}:</strong> ${esc(st)}</span>
+              </label>`;
+            }).join("")}
+          </div>
+
+          <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:4px;">
+            <strong>验收达标线：</strong>${esc(e.verification_criterion)}
+          </div>
+          ${e.unlocks_resume_phrasing ? `<div style="font-size:12px;color:var(--ink-secondary);margin-bottom:10px;">
+            <strong>掌握后解锁进简历表述：</strong><span style="color:var(--ink);">${esc(e.unlocks_resume_phrasing)}</span>
+          </div>` : ""}
+
+          <div style="padding-top:10px;border-top:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <span style="font-size:12.5px;font-weight:600;">三、提交实验观察笔记 · 解锁六维图与简历</span>
+              <button class="btn" style="height:23px;font-size:11px;padding:0 8px;" onclick='fillSampleExpNote(${JSON.stringify(e.exp_id)}, ${JSON.stringify(e.target_skill)}, ${JSON.stringify(e.verification_criterion)})'>填入实测记录模板</button>
+            </div>
+            <textarea id="expNote_${esc(e.exp_id)}" rows="2" style="width:100%;margin-bottom:6px;" placeholder="记录你的动手实验观察结果或参数结论（至少 8 字），提交后立即升级为实证主导能力...">${esc(savedNote)}</textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span id="expErr_${esc(e.exp_id)}" style="font-size:11.5px;color:var(--err);"></span>
+              <button class="btn btn-primary" id="btnUnlock_${esc(e.exp_id)}" style="height:28px;" onclick='submitExperimentUnlock(${JSON.stringify(e.exp_id)}, ${JSON.stringify(e.target_skill)}, ${JSON.stringify(e.unlocks_resume_phrasing || "")})'>
+                ${isSkillUnlocked ? '更新自证笔记' : '提交实验验收 · 解锁能力与简历'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Dedicated 1v1 Mock Interviewer Drill for THIS Skill -->
+        <div style="border-left:1px solid var(--border);padding-left:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-weight:600;font-size:12.5px;">四、针对该技能的 1v1 模拟面试官追问自测</span>
+            ${isFollowup ? `<button class="btn" style="height:22px;font-size:11px;padding:0 7px;" onclick='resetMockQuestion(${JSON.stringify(qKey)})'>切回原题</button>` : ""}
+          </div>
+          <div style="font-weight:600;font-size:13px;margin-bottom:5px;">
+            ${isFollowup ? '<span class="mono-chip">追问深挖</span> ' : ''}“${esc(activePromptQ)}”
+          </div>
+          <div style="font-size:12px;color:var(--warn);margin-bottom:7px;">风险提示：${esc(defaultRisk)}</div>
+
+          <details style="font-size:12px;color:var(--ink-secondary);margin-bottom:9px;padding:6px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface-subtle);">
+            <summary style="cursor:pointer;font-weight:500;color:var(--ink);">点击查看诚实应答安全边界提示</summary>
+            <div style="margin-top:5px;">${esc(defaultSafe)}</div>
+          </details>
+
+          <textarea id="mockAns_${esc(qKey)}" rows="3" style="width:100%;margin-bottom:7px;" placeholder="模拟面试现场：用你自己的话向面试官解释该机制（AI 面试官将检测是否存在吹牛破绽并打分）...">${esc(ev && ev._lastAnswer ? ev._lastAnswer : "")}</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <div style="display:flex;gap:6px;">
+              <button class="btn" style="height:25px;font-size:11px;padding:0 8px;" onclick='fillDemoMockAnswer(${JSON.stringify(qKey)}, "honest", ${JSON.stringify(e.target_skill)}, ${JSON.stringify(defaultSafe)})'>示例: 诚实有边界</button>
+              <button class="btn" style="height:25px;font-size:11px;padding:0 8px;" onclick='fillDemoMockAnswer(${JSON.stringify(qKey)}, "overclaim", ${JSON.stringify(e.target_skill)}, "")'>示例: 吹牛踩雷</button>
+            </div>
+            <button class="btn btn-primary" id="btnEval_${esc(qKey)}" style="height:28px;" onclick='submitSkillMockAnswer(${JSON.stringify(e.exp_id)})'>提交 AI 面试官点评</button>
+          </div>
+          <div id="mockEvalStatus_${esc(qKey)}" style="font-size:12px;margin-top:6px;"></div>
+
+          ${ev ? `
+            <div class="eval-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span><span class="dot ${verdictMeta[0]}"></span><strong>${verdictMeta[1]}</strong></span>
+                <span style="font-family:var(--mono);font-weight:700;font-size:13.5px;">${ev.score} / 100 分</span>
+              </div>
+              <div style="margin-bottom:6px;"><strong>面试官点评：</strong>${esc(ev.feedback)}</div>
+              <div style="margin-bottom:6px;padding:6px 8px;background:var(--surface);border:1px solid var(--border);border-radius:4px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong>下一轮深挖追问：</strong>
+                  <button class="btn" style="height:22px;font-size:11px;padding:0 8px;" onclick='practiceFollowupProbe(${JSON.stringify(qKey)}, ${JSON.stringify(ev.followup_probe)})'>继续作答此追问</button>
+                </div>
+                <div style="margin-top:3px;color:var(--ink-secondary);">“${esc(ev.followup_probe)}”</div>
+              </div>
+              <div style="color:var(--ink-secondary);"><strong>高分诚实回答示范：</strong>${esc(ev.reference_polish)}</div>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function submitSkillMockAnswer(expId) {
+  const cp = getActiveCoachPlan();
+  if (!cp || !ACTIVE_WS || !INSPECT_DATA) return;
+  const e = getAllGapExperiments(cp).find(x => x.exp_id === expId);
+  if (!e) return;
+  const wsKey = ACTIVE_WS.workspace_key;
+  const qKey = `EXPQ_${e.exp_id}`;
+  const ansEl = document.getElementById("mockAns_" + qKey);
+  const statusEl = document.getElementById("mockEvalStatus_" + qKey);
+  const btn = document.getElementById("btnEval_" + qKey);
+  const userAns = (ansEl ? ansEl.value : "").trim();
+  if (userAns.length < 4) {
+    if (statusEl) statusEl.innerHTML = `<span style="color:var(--err);">请先输入你的模拟作答内容。</span>`;
+    return;
+  }
+  const activeQ = (CUSTOM_FOLLOWUP_Q[wsKey] && CUSTOM_FOLLOWUP_Q[wsKey][qKey]) || e.grill_question || `请讲讲 ${e.target_skill} 的核心机制与异常边界处理。`;
+  const ownLvl = (e.gap_category || "").includes("AI代劳") ? "AI_DELEGATED" : "UNSUPPORTED";
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.innerHTML = `<span style="color:var(--blue-line);">AI 面试官正在评阅并检测诚实边界（调用 ECNU ecnu-max，约 5~15 秒）...</span>`;
+  setHeaderStatus("正在调用 AI 面试官评阅模拟作答...", true);
+
+  try {
+    const res = await fetch("/api/evaluate-answer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project_name: INSPECT_DATA.bundle.project_name,
+        target_skill: e.target_skill,
+        ownership_level: ownLvl,
+        question: activeQ,
+        safe_framework: e.safe_boundary || "",
+        user_answer: userAns
+      })
+    });
+    const evalData = await res.json();
+    if (!res.ok || evalData.error) {
+      if (statusEl) statusEl.innerHTML = `<span style="color:var(--err);">${esc(evalData.error || "评阅失败")}</span>`;
+      setHeaderStatus("评阅出错");
+      return;
+    }
+    evalData._lastAnswer = userAns;
+    if (!MOCK_EVAL_MAP[wsKey]) MOCK_EVAL_MAP[wsKey] = {};
+    MOCK_EVAL_MAP[wsKey][qKey] = evalData;
+    renderCoachingPane();
+    setHeaderStatus("模拟面试点评已完成");
+  } catch (err) {
+    if (statusEl) statusEl.innerHTML = `<span style="color:var(--err);">请求异常：${esc(err.message)}</span>`;
+    setHeaderStatus("请求异常");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+// ==================== DEDICATED AI STUDY ROOM (VIEW 3B) ====================
+function buildAutoStudyPrompt(exp) {
+  const projName = (INSPECT_DATA && INSPECT_DATA.bundle) ? INSPECT_DATA.bundle.project_name : "当前项目";
+  const cleanTitle = stripTitlePrefix(exp.title);
+  const kpPreview = (exp.knowledge_to_study || []).slice(0, 2).join("；") || exp.target_skill;
+  const step1 = (exp.experiment_steps || [])[0] || "核心模块走读与最小复现";
+  return `我正在针对项目「${projName}」补齐技能盲区【${exp.target_skill}】，准备完成微实验「${cleanTitle}」。\n请作为我的 1v1 技术伴学导师带我逐步掌握：\n1. 先结合我的项目背景，用通俗透彻的话讲清底层核心原理（${kpPreview}）；\n2. 带着我从第一步实验开始动手操作（${step1}），给出具体的操作指引或最小验证代码；\n3. 每一步最后必须向我提 1 道检验理解的通关小问题，等我答对后再推进下一步，确保我真正能向面试官讲清楚。`;
+}
+
+function getStudySessionKey(wsKey, targetSkill) {
+  return `${wsKey}::${targetSkill}`;
+}
+
+async function openStudyRoomForSkill(expId, autoStart = true) {
+  const cp = getActiveCoachPlan();
+  if (!cp || !ACTIVE_WS) return;
+  const allExps = getAllGapExperiments(cp);
+  const exp = allExps.find(x => x.exp_id === expId) || allExps[0];
+  if (!exp) return;
+
+  ACTIVE_STUDY_EXP_ID = exp.exp_id;
+  switchView("study");
+
+  const sessKey = getStudySessionKey(ACTIVE_WS.workspace_key, exp.target_skill);
+  const sess = STUDY_SESSIONS_MAP[sessKey];
+  const inp = document.getElementById("studyMessageInput");
+  if (!sess || !sess.messages || sess.messages.length === 0) {
+    inp.value = buildAutoStudyPrompt(exp);
+    if (autoStart) {
+      await sendStudyChatMessage();
+    }
+  } else {
+    renderStudyPane();
+    inp.focus();
+  }
+}
+
+function onSelectStudySkillDropdown(expId) {
+  openStudyRoomForSkill(expId, false);
+}
+
+function restartActiveStudySession() {
+  const cp = getActiveCoachPlan();
+  if (!cp || !ACTIVE_WS) return;
+  const allExps = getAllGapExperiments(cp);
+  const exp = allExps.find(x => x.exp_id === ACTIVE_STUDY_EXP_ID) || allExps[0];
+  if (!exp) return;
+  const sessKey = getStudySessionKey(ACTIVE_WS.workspace_key, exp.target_skill);
+  delete STUDY_SESSIONS_MAP[sessKey];
+  document.getElementById("studyMessageInput").value = buildAutoStudyPrompt(exp);
+  renderStudyPane();
+}
+
+async function quickSendStudyFollowup(text) {
+  const inp = document.getElementById("studyMessageInput");
+  inp.value = text;
+  await sendStudyChatMessage();
+}
+
+function renderStudyPane() {
+  const cp = getActiveCoachPlan();
+  if (!cp || !ACTIVE_WS) return;
+  const wsKey = ACTIVE_WS.workspace_key;
+  const allExps = getAllGapExperiments(cp);
+  if (!allExps.length) return;
+
+  let activeExp = allExps.find(x => x.exp_id === ACTIVE_STUDY_EXP_ID);
+  if (!activeExp) {
+    activeExp = allExps[0];
+    ACTIVE_STUDY_EXP_ID = activeExp.exp_id;
+  }
+
+  // Populate dropdown
+  const sel = document.getElementById("studySkillSelect");
+  sel.innerHTML = allExps.map(x => {
+    const unlockedTag = (UNLOCKED_SKILLS_MAP[wsKey] || []).includes(x.target_skill) ? " [已解锁]" : "";
+    return `<option value="${esc(x.exp_id)}" ${x.exp_id === activeExp.exp_id ? 'selected' : ''}>${esc(x.target_skill)}${unlockedTag} (${x.estimated_hours}h)</option>`;
+  }).join("");
+
+  const sessKey = getStudySessionKey(wsKey, activeExp.target_skill);
+  const sess = STUDY_SESSIONS_MAP[sessKey] || {
+    messages: [],
+    mastery_score: 0,
+    current_stage: "待启动第 1 课",
+    ready_to_unlock: false,
+    suggested_unlock_note: ""
+  };
+
+  document.getElementById("studyStageChip").textContent = sess.current_stage || "待启动伴学";
+  document.getElementById("studyMasteryLabel").textContent = `${sess.mastery_score || 0}%`;
+  document.getElementById("studyMasteryBar").style.width = `${Math.min(100, sess.mastery_score || 0)}%`;
+
+  // Right sidebar: Quick Unlock Card + Knowledge + Steps
+  const isUnlocked = (UNLOCKED_SKILLS_MAP[wsKey] || []).includes(activeExp.target_skill);
+  const defaultNote = sess.suggested_unlock_note || (EXP_NOTES_MAP[wsKey] || {})[activeExp.target_skill] ||
+    `跟随 AI 伴学完成 ${activeExp.target_skill} 核心原理复盘与微实验验证（${activeExp.verification_criterion.slice(0, 32)}）。`;
+
+  document.getElementById("studyQuickUnlockBox").innerHTML = `
+    <div class="route-step" style="background:${sess.ready_to_unlock || isUnlocked ? '#f4f4f6' : 'var(--surface)'};border-color:${sess.ready_to_unlock ? 'var(--ink)' : 'var(--border)'};">
+      <div style="font-weight:600;margin-bottom:4px;">
+        <span class="dot ${isUnlocked ? 'dot-ok' : (sess.ready_to_unlock ? 'dot-ok' : 'dot-warn')}"></span>
+        ${isUnlocked ? '该技能已核验解锁' : (sess.ready_to_unlock ? '已达通关线 · 可立即解锁能力' : '完成伴学问答后可在此直接解锁')}
+      </div>
+      <textarea id="studyUnlockNoteInput" rows="2" style="width:100%;font-size:11.5px;margin:4px 0 6px;" placeholder="提炼你的实验收获与掌握结论...">${esc(defaultNote)}</textarea>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;height:28px;" onclick='unlockFromStudyRoom(${JSON.stringify(activeExp.exp_id)}, ${JSON.stringify(activeExp.target_skill)}, ${JSON.stringify(activeExp.unlocks_resume_phrasing || "")})'>
+        ${isUnlocked ? '更新掌握记录' : '确认掌握 · 解锁进六维图与简历'}
+      </button>
+    </div>
+  `;
+
+  document.getElementById("studyKnowledgeList").innerHTML = (activeExp.knowledge_to_study || []).map(k => `
+    <div class="route-step" style="font-size:11.5px;color:var(--ink-secondary);">${esc(k)}</div>
+  `).join("");
+
+  document.getElementById("studyStepsOutline").innerHTML = (activeExp.experiment_steps || []).map((st, idx) => `
+    <div class="route-step" style="font-size:11.5px;">
+      <strong>Step ${idx + 1}:</strong> <span style="color:var(--ink-secondary);">${esc(st)}</span>
+    </div>
+  `).join("");
+
+  const streamEl = document.getElementById("studyThreadStream");
+  if (!sess.messages.length) {
+    const autoPrompt = buildAutoStudyPrompt(activeExp);
+    const inp = document.getElementById("studyMessageInput");
+    if (!inp.value.trim()) inp.value = autoPrompt;
+    streamEl.innerHTML = `
+      <div style="max-width:680px;margin:32px auto;padding:20px 24px;border:1px solid var(--border);border-radius:8px;background:var(--surface-subtle);">
+        <div style="font-size:14px;font-weight:600;margin-bottom:6px;">1v1 微实验 AI 伴学室 · ${esc(activeExp.target_skill)}</div>
+        <div style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:12px;">
+          下方输入框已自动填入针对「${esc(stripTitlePrefix(activeExp.title))}」的定制伴学提示词。点击下方按钮或按 Enter，AI 伴学导师将结合你的项目代码分步讲解原理、指导动手微实验并逐关提问检验。
+        </div>
+        <button class="btn btn-primary" onclick="sendStudyChatMessage()">立即发送提示词 · 开始第 1 步伴学</button>
+      </div>
+    `;
+    return;
+  }
+
+  streamEl.innerHTML = sess.messages.map((m, i) => `
+    <div class="turn-item">
+      <div class="turn-meta">
+        <span class="turn-author">${m.role === 'user' ? 'User (学习者)' : 'CoachAgent · 1v1 伴学导师'}</span>
+        <span class="turn-step">Turn ${i + 1}</span>
+        ${m.stage ? `<span class="mono-chip">${esc(m.stage)}</span>` : ""}
+      </div>
+      <div class="turn-body">${esc(m.content)}</div>
+    </div>
+  `).join("");
+  streamEl.scrollTop = streamEl.scrollHeight;
+}
+
+async function sendStudyChatMessage() {
+  const cp = getActiveCoachPlan();
+  if (!cp || !ACTIVE_WS || !INSPECT_DATA) return;
+  const allExps = getAllGapExperiments(cp);
+  const activeExp = allExps.find(x => x.exp_id === ACTIVE_STUDY_EXP_ID) || allExps[0];
+  if (!activeExp) return;
+
+  const inp = document.getElementById("studyMessageInput");
+  const text = inp.value.trim();
+  if (!text) return;
+
+  const wsKey = ACTIVE_WS.workspace_key;
+  const sessKey = getStudySessionKey(wsKey, activeExp.target_skill);
+  if (!STUDY_SESSIONS_MAP[sessKey]) {
+    STUDY_SESSIONS_MAP[sessKey] = {
+      messages: [],
+      mastery_score: 0,
+      current_stage: "第 1 步：核心原理与实验引导",
+      ready_to_unlock: false,
+      suggested_unlock_note: ""
+    };
+  }
+  const sess = STUDY_SESSIONS_MAP[sessKey];
+  const priorHistory = sess.messages.map(m => ({ role: m.role, content: m.content }));
+
+  sess.messages.push({ role: "user", content: text });
+  inp.value = "";
+  renderStudyPane();
+
+  const btn = document.getElementById("btnSendStudy");
+  btn.disabled = true;
+  setHeaderStatus(`AI 伴学导师正在备课与批改（${activeExp.target_skill}）...`, true);
+
+  const streamEl = document.getElementById("studyThreadStream");
+  const waitDiv = document.createElement("div");
+  waitDiv.className = "turn-item";
+  const activeModelName = (OVERVIEW && OVERVIEW.active_model) || "LLM";
+  waitDiv.innerHTML = `<div style="font-size:12px;color:var(--blue-line);">1v1 伴学导师正在结合你的项目代码生成实验指导与检验提问（模型: ${esc(activeModelName)}，约 8~20 秒）...</div>`;
+  streamEl.appendChild(waitDiv);
+  streamEl.scrollTop = streamEl.scrollHeight;
+
+  try {
+    const projFiles = ((INSPECT_DATA.bundle && INSPECT_DATA.bundle.files) || []).slice(0, 12).map(f => f.rel_path);
+    const res = await fetch("/api/study-chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project_name: INSPECT_DATA.bundle.project_name,
+        project_files: projFiles,
+        target_skill: activeExp.target_skill,
+        exp_title: stripTitlePrefix(activeExp.title),
+        knowledge_points: activeExp.knowledge_to_study || [],
+        experiment_steps: activeExp.experiment_steps || [],
+        verification_criterion: activeExp.verification_criterion || "",
+        history: priorHistory,
+        user_message: text
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      waitDiv.innerHTML = `<div style="color:var(--err);font-size:12px;">请求出错：${esc(data.error || "未知错误")}</div>`;
+      setHeaderStatus("伴学请求出错");
+      return;
+    }
+    sess.messages.push({
+      role: "assistant",
+      content: data.tutor_reply,
+      stage: data.current_stage
+    });
+    sess.mastery_score = Math.max(sess.mastery_score || 0, data.mastery_score || 35);
+    sess.current_stage = data.current_stage || sess.current_stage;
+    sess.ready_to_unlock = Boolean(data.ready_to_unlock || sess.mastery_score >= 80);
+    if (data.suggested_unlock_note) sess.suggested_unlock_note = data.suggested_unlock_note;
+
+    renderStudyPane();
+    setHeaderStatus("伴学导师已回复");
+  } catch (err) {
+    waitDiv.innerHTML = `<div style="color:var(--err);font-size:12px;">网络异常：${esc(err.message)}</div>`;
+    setHeaderStatus("网络异常");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function unlockFromStudyRoom(expId, targetSkill, unlockPhrasing) {
+  const noteInput = document.getElementById("studyUnlockNoteInput");
+  const noteVal = (noteInput ? noteInput.value : "").trim();
+  // Create temporary hidden note element or pass directly via helper
+  let tempEl = document.getElementById("expNote_" + expId);
+  if (!tempEl) {
+    tempEl = document.createElement("textarea");
+    tempEl.id = "expNote_" + expId;
+    tempEl.style.display = "none";
+    document.body.appendChild(tempEl);
+  }
+  tempEl.value = noteVal;
+  await submitExperimentUnlock(expId, targetSkill, unlockPhrasing);
+  renderStudyPane();
+}
+
+async function recalcCoachingSchedule() {
+  if (!ACTIVE_WS) return;
+  const days = Math.max(1, Math.min(60, parseInt(document.getElementById("coachPrepDays").value || "10", 10)));
+  const hpd = Math.max(0.5, Math.min(12, parseFloat(document.getElementById("coachHoursPerDay").value || "2.0")));
+  const exFe = document.getElementById("coachExcludeFe").checked;
+  document.getElementById("drawerPrepDays").value = String(days);
+  COACH_HOURS_PER_DAY = hpd;
+  COACH_EXCLUDE_FE = exFe;
+  await selectWorkspace(ACTIVE_WS.workspace_key, true);
+}
+
+function toggleExpStep(expId, stepIdx, checked) {
+  if (!ACTIVE_WS) return;
+  const wsKey = ACTIVE_WS.workspace_key;
+  if (!EXP_STEP_CHECKS[wsKey]) EXP_STEP_CHECKS[wsKey] = {};
+  EXP_STEP_CHECKS[wsKey][`${expId}:${stepIdx}`] = checked;
+  renderCoachingPane();
+}
+
+function fillSampleExpNote(expId, targetSkill, criterion) {
+  const el = document.getElementById("expNote_" + expId);
+  if (!el) return;
+  el.value = `已完成 ${targetSkill} 本地复现与边界破坏实验：对照验收标准（${criterion.slice(0, 38)}），亲手定位异常输入下的报错行为并补充了断言校验，确认掌握核心调用链路。`;
+  el.focus();
+}
+
+async function submitExperimentUnlock(expId, targetSkill, unlockPhrasing) {
+  if (!INSPECT_DATA || !ACTIVE_WS) return;
+  const wsKey = ACTIVE_WS.workspace_key;
+  const noteEl = document.getElementById("expNote_" + expId);
+  const errEl = document.getElementById("expErr_" + expId);
+  const btn = document.getElementById("btnUnlock_" + expId);
+  const userNote = (noteEl ? noteEl.value : "").trim();
+  if (userNote.length < 8) {
+    if (errEl) errEl.textContent = "请至少填写 8 个字以上的真实实验观察或验证结论。";
+    return;
+  }
+  if (errEl) errEl.textContent = "";
+  if (btn) btn.disabled = true;
+  setHeaderStatus(`正在核验微实验 ${expId} 并重算六维能力与简历...`, true);
+
+  const useCustomJd = document.getElementById("enableCustomJd").checked;
+  const constraints = {
+    target_role: useCustomJd ? "custom_jd" : document.getElementById("drawerTargetRole").value,
+    prep_days: parseInt(document.getElementById("drawerPrepDays").value || "10", 10),
+    hours_per_day: COACH_HOURS_PER_DAY,
+    exclude_frontend_emphasis: COACH_EXCLUDE_FE,
+    custom_jd_title: useCustomJd ? document.getElementById("customJdTitle").value.trim() : "",
+    custom_jd_text: useCustomJd ? document.getElementById("customJdText").value.trim() : ""
+  };
+
+  try {
+    const res = await fetch("/api/verify-experiment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project_bundle: INSPECT_DATA.bundle,
+        constraints,
+        exp_id: expId,
+        target_skill: targetSkill,
+        unlock_phrasing: unlockPhrasing,
+        user_note: userNote,
+        unlocked_skills: UNLOCKED_SKILLS_MAP[wsKey] || [],
+        exp_notes: EXP_NOTES_MAP[wsKey] || {},
+        current_run: CURRENT_RUN
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      if (errEl) errEl.textContent = data.error || "核验失败";
+      setHeaderStatus("核验未通过");
+      return;
+    }
+
+    UNLOCKED_SKILLS_MAP[wsKey] = data.unlocked_skills || [];
+    EXP_NOTES_MAP[wsKey] = data.exp_notes || {};
+    if (data.bundle) INSPECT_DATA.bundle = data.bundle;
+    INSPECT_DATA.forensics = data.forensics;
+    INSPECT_DATA.job_match = data.job_match;
+    INSPECT_DATA.completion_plan = data.completion_plan;
+
+    let resumeSyncTip = "后续点击「发起群聊生成简历」时将直接作为实证主导能力写入简历。";
+    if (data.updated_run) {
+      CURRENT_RUN = data.updated_run;
+      PROJECT_CHAT_MAP[wsKey] = CURRENT_RUN;
+      resumeSyncTip = "已自动将该实验对应的进阶条目解锁写入正式简历，并重新导出 HTML / DOCX / PDF！";
+    }
+
+    COACH_UNLOCK_BANNER[wsKey] = `
+      <div style="padding:10px 14px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-subtle);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="font-size:12.5px;">
+          <span class="dot dot-ok"></span><strong>${esc(targetSkill)} 已解锁为实证主导：</strong>
+          个人掌控度 <strong>${data.before_ownership_score}% → ${data.after_ownership_score}%</strong> ·
+          对标岗位实证适配度 <strong>${data.before_honest_match}% → ${data.after_honest_match}%</strong>。${esc(resumeSyncTip)}
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" style="height:26px;font-size:11.5px;" onclick="switchView('overview')">查看更新后六维图</button>
+          ${CURRENT_RUN ? `<button class="btn btn-primary" style="height:26px;font-size:11.5px;" onclick="switchView('resume')">查看解锁后的简历</button>` : ""}
+        </div>
+      </div>
+    `;
+
+    renderOverviewPane();
+    renderCoachingPane();
+    renderSessionPane(CURRENT_RUN);
+    renderResumePane(CURRENT_RUN);
+    setHeaderStatus(`已解锁 ${targetSkill}`);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function fillDemoMockAnswer(qId, mode, targetSkill, safeFramework) {
+  const el = document.getElementById("mockAns_" + qId);
+  if (!el) return;
+  if (mode === "honest") {
+    el.value = `在这个项目里，核心状态流转与接口契约是我自己定下来的，至于 ${targetSkill} 这块初版代码确实借助了 AI Coding 工具生成骨架；不过我后面专门做了边界测试与异常排查（${(safeFramework || "").slice(0, 48)}），验证了输入异常和超时情况下的回退逻辑。`;
+  } else {
+    el.value = `${targetSkill} 底层每一行代码全是我从零纯手写造的轮子，完全没用任何 AI 辅助，而且我做了分布式高并发无锁调优，线上实测轻松抗住十万 QPS 零延迟！`;
+  }
+  el.focus();
+}
+
+function practiceFollowupProbe(qId, probeText) {
+  if (!ACTIVE_WS) return;
+  const wsKey = ACTIVE_WS.workspace_key;
+  if (!CUSTOM_FOLLOWUP_Q[wsKey]) CUSTOM_FOLLOWUP_Q[wsKey] = {};
+  CUSTOM_FOLLOWUP_Q[wsKey][qId] = probeText;
+  if (MOCK_EVAL_MAP[wsKey] && MOCK_EVAL_MAP[wsKey][qId]) {
+    MOCK_EVAL_MAP[wsKey][qId]._lastAnswer = "";
+  }
+  renderCoachingPane();
+}
+
+function resetMockQuestion(qId) {
+  if (!ACTIVE_WS) return;
+  const wsKey = ACTIVE_WS.workspace_key;
+  if (CUSTOM_FOLLOWUP_Q[wsKey]) delete CUSTOM_FOLLOWUP_Q[wsKey][qId];
+  renderCoachingPane();
+}
+
+async function submitMockInterviewAnswer(qIdx) {
+  const cp = getActiveCoachPlan();
+  if (!cp || !ACTIVE_WS || !INSPECT_DATA) return;
+  const q = (cp.high_risk_questions || [])[qIdx];
+  if (!q) return;
+  const wsKey = ACTIVE_WS.workspace_key;
+  const ansEl = document.getElementById("mockAns_" + q.question_id);
+  const statusEl = document.getElementById("mockEvalStatus_" + q.question_id);
+  const btn = document.getElementById("btnEval_" + q.question_id);
+  const userAns = (ansEl ? ansEl.value : "").trim();
+  if (userAns.length < 4) {
+    if (statusEl) statusEl.innerHTML = `<span style="color:var(--err);">请先输入你的模拟作答内容。</span>`;
+    return;
+  }
+  const activeQ = (CUSTOM_FOLLOWUP_Q[wsKey] && CUSTOM_FOLLOWUP_Q[wsKey][q.question_id]) || q.interviewer_question;
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.innerHTML = `<span style="color:var(--blue-line);">AI 面试官正在评阅并检测诚实边界（调用 ECNU ecnu-max，约 5~15 秒）...</span>`;
+  setHeaderStatus("正在调用 AI 面试官评阅模拟作答...", true);
+
+  try {
+    const res = await fetch("/api/evaluate-answer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project_name: INSPECT_DATA.bundle.project_name,
+        target_skill: q.target_skill,
+        ownership_level: q.ownership_level,
+        question: activeQ,
+        safe_framework: q.honest_answer_framework,
+        user_answer: userAns
+      })
+    });
+    const evalData = await res.json();
+    if (!res.ok || evalData.error) {
+      if (statusEl) statusEl.innerHTML = `<span style="color:var(--err);">${esc(evalData.error || "评阅失败")}</span>`;
+      setHeaderStatus("评阅出错");
+      return;
+    }
+    evalData._lastAnswer = userAns;
+    if (!MOCK_EVAL_MAP[wsKey]) MOCK_EVAL_MAP[wsKey] = {};
+    MOCK_EVAL_MAP[wsKey][q.question_id] = evalData;
+    renderCoachingPane();
+    setHeaderStatus("模拟面试点评已完成");
+  } catch (e) {
+    if (statusEl) statusEl.innerHTML = `<span style="color:var(--err);">请求异常：${esc(e.message)}</span>`;
+    setHeaderStatus("请求异常");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+// ==================== VIEW 4: A4 RESUME & REVERSE TRACE ====================
+function setResumeCleanMode(clean) {
+  CLEAN_RESUME_MODE = clean;
+  document.getElementById("modeTraceBtn").classList.toggle("active", !clean);
+  document.getElementById("modeCleanBtn").classList.toggle("active", clean);
+  if (CURRENT_RUN) renderResumePane(CURRENT_RUN);
+}
+
+function renderResumePane(rec) {
+  const paper = document.getElementById("resumePaperContainer");
+  const links = document.getElementById("resumeExportLinks");
+  if (!rec) {
+    links.innerHTML = "";
+    document.getElementById("traceDecisionButtons").innerHTML = "";
+    document.getElementById("traceTreeInspector").innerHTML =
+      `<div style="color:var(--ink-muted);font-size:12px;">完成群聊生成简历后，可在此反向追踪每一条结论的代码与日志原始依据。</div>`;
+    const hasSampleDemo = INSPECT_DATA && INSPECT_DATA.linked_run;
+    paper.innerHTML = `<div class="a4-sheet" style="text-align:center;padding:64px 32px;color:var(--ink-secondary);">
+      <div style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px;">当前项目尚未生成简历成品</div>
+      <div style="font-size:12.5px;margin-bottom:16px;">点击右上角「发起群聊生成简历」，或在「多智能体群聊协作」页面发送求职诉求即可生成 HTML / DOCX / PDF 简历。</div>
+      <div style="display:flex;justify-content:center;gap:8px;">
+        <button class="btn btn-primary" onclick="triggerGroupChatForActiveProject()">立即为该项目发起群聊生成简历</button>
+        ${hasSampleDemo ? `<button class="btn" onclick="loadLinkedSampleDemo()">查看内置项目预置简历成品</button>` : ""}
+      </div>
+    </div>`;
+    return;
+  }
+  const rArt = (rec.resume_artifacts || []).slice(-1)[0];
+  const fr = rec.final_report;
+
+  if (fr && fr.status === "UNSOLVABLE_CONFLICT") {
+    links.innerHTML = "";
+    paper.innerHTML = `<div class="a4-sheet">
+      <div style="font-weight:700;font-size:15px;color:var(--err);margin-bottom:8px;">
+        <span class="dot dot-err"></span>诚实边界停机（UNSOLVABLE_CONFLICT）
+      </div>
+      <p style="color:var(--ink-secondary);">${esc(fr.summary)}</p>
+      <div class="a4-sec-title">可执行折中建议</div>
+      <ul>${(fr.tradeoff_options || []).map(o => `<li style="margin-bottom:6px;"><strong>${esc(o.title)}</strong>：${esc(o.description)}</li>`).join("")}</ul>
+    </div>`;
+  } else if (rArt) {
+    const ef = rArt.exported_files || {};
+    const fnHtml = ef.html ? ef.html.split(/[\\/]/).pop() : "";
+    const fnDocx = ef.docx ? ef.docx.split(/[\\/]/).pop() : "";
+    const fnPdf = ef.pdf ? ef.pdf.split(/[\\/]/).pop() : "";
+
+    links.innerHTML = `
+      <span style="align-self:center;font-size:12px;color:var(--ink-secondary);margin-right:6px;">
+        <span class="dot ${rArt.honesty_audit_passed ? 'dot-ok' : 'dot-err'}"></span>6项反注水门禁${rArt.honesty_audit_passed ? '全通过' : '未通过'}
+      </span>
+      ${fnHtml ? `<a class="btn" target="_blank" href="/files/exports/${encodeURIComponent(fnHtml)}">HTML</a>` : ""}
+      ${fnDocx ? `<a class="btn" href="/files/exports/${encodeURIComponent(fnDocx)}">DOCX</a>` : ""}
+      ${fnPdf ? `<a class="btn btn-primary" href="/files/exports/${encodeURIComponent(fnPdf)}">导出 PDF</a>` : ""}
+    `;
+
+    const bullets = (rArt.honest_now_bullets || []).map(b => {
+      const chips = CLEAN_RESUME_MODE ? "" : " " + (b.evidence_ids || []).map(e => `<span class="mono-chip">${esc(e)}</span>`).join("");
+      return `<li style="margin-bottom:6px;">${esc(b.text)}${chips}</li>`;
+    }).join("");
+
+    const unlockBlock = (!CLEAN_RESUME_MODE && (rArt.unlock_after_plan_bullets || []).length) ? `
+      <div class="a4-sec-title">微实验完成后可解锁储备条目（透视图专享）</div>
+      <ul style="padding-left:18px;margin:6px 0;color:var(--ink-secondary);">
+        ${rArt.unlock_after_plan_bullets.map(u => `<li style="margin-bottom:5px;"><span class="mono-chip">需完成 ${esc(u.required_exp_id)}</span>${esc(u.text)}</li>`).join("")}
+      </ul>
+    ` : "";
+
+    const extraProjectsHtml = (rArt.additional_projects || []).map(ep => {
+      const epBullets = (ep.bullets || []).map(b => {
+        const chips = CLEAN_RESUME_MODE ? "" : " " + (b.evidence_ids || []).map(e => `<span class="mono-chip">${esc(e)}</span>`).join("");
+        return `<li style="margin-bottom:5px;">${esc(b.text)}${chips}</li>`;
+      }).join("");
+      return `
+        <div style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;font-weight:600;margin-bottom:2px;">
+            <span>${esc(ep.project_header)}</span>
+            <span>${esc(ep.role_title_in_project)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:6px;">已核实技术栈：${esc(ep.tech_stack_line)}</div>
+          <ul style="padding-left:18px;margin:0;">${epBullets}</ul>
+        </div>
+      `;
+    }).join("");
+
+    paper.innerHTML = `<div class="a4-sheet">
+      <div class="a4-header">
+        <div>
+          <div style="font-size:22px;font-weight:700;">${esc(rArt.candidate_name)}</div>
+          <div style="font-size:13px;color:var(--ink-secondary);margin-top:2px;">求职意向：${esc(rArt.target_job_title)}（${esc(rArt.target_city)}）</div>
+        </div>
+        <div style="text-align:right;font-size:12px;color:var(--ink-secondary);">
+          <div>${esc(rArt.education)}</div>
+        </div>
+      </div>
+      <div class="a4-sec-title">技术能力清单</div>
+      <ul style="padding-left:18px;margin:6px 0;">
+        ${(rArt.skills_summary_lines || []).map(s => `<li style="margin-bottom:4px;">${esc(s)}</li>`).join("")}
+      </ul>
+      <div class="a4-sec-title">项目经历</div>
+      <div style="display:flex;justify-content:space-between;font-weight:600;margin-bottom:2px;">
+        <span>${esc(rArt.project_header)}</span>
+        <span>${esc(rArt.role_title_in_project)}</span>
+      </div>
+      <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px;">已核实技术栈：${esc(rArt.tech_stack_line)}</div>
+      <ul style="padding-left:18px;margin:0;">${bullets}</ul>
+      ${extraProjectsHtml}
+      ${unlockBlock}
+    </div>`;
+  }
+
+  // Trace buttons
+  const decs = (fr && fr.decisions) || [];
+  document.getElementById("traceDecisionButtons").innerHTML = decs.map(d =>
+    `<button class="btn" style="height:26px;font-size:11.5px;" onclick="inspectDecisionTrace('${esc(d.decision_id)}')">${esc(d.decision_id)} · ${esc(d.title.slice(0, 8))}</button>`
+  ).join("");
+  if (decs.length) inspectDecisionTrace(decs[decs.length - 1].decision_id);
+}
+
+function renderTraceClaimNodeHtml(ct, depth = 0) {
+  const epMap = {
+    "FACT": "FACT · 已知客观事实",
+    "INFERENCE": "INFERENCE · 受约束推论",
+    "SPECULATION": "SPECULATION · 待核实推测"
+  };
+  const epLabel = epMap[ct.epistemic_type] || ct.epistemic_type;
+  const indentStyle = depth > 0 ? `margin-left:${Math.min(depth * 12, 36)}px;border-left:2px solid var(--border-strong);` : "";
+  const evHtml = (ct.evidences || []).map(ev => `
+    <div style="font-size:11px;color:var(--ink-muted);padding-left:8px;border-left:1px solid var(--border);margin-top:3px;">
+      <strong>[${esc(ev.evidence_id)}] (${esc(ev.source_type)})</strong> ${esc(ev.summary)}
+    </div>
+  `).join("");
+  const msgHtml = (ct.related_messages || []).map(m => `
+    <div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;">
+      关联发言 <span class="mono-chip">${esc(m.message_id)} · Step ${m.step_id} · ${esc(m.sender)}</span> ${esc((m.excerpt || "").slice(0, 70))}...
+    </div>
+  `).join("");
+  const ctrlHtml = (ct.control_records || []).map(cr => `
+    <div style="font-size:11px;color:var(--warn);margin-top:3px;">
+      处理记录 <span class="mono-chip">${esc(cr.record_id)} · ${esc(cr.issue_type)}</span> ${esc(cr.action_taken)}
+    </div>
+  `).join("");
+  const upstreamHtml = (ct.upstream_claims || []).map(up => renderTraceClaimNodeHtml(up, depth + 1)).join("");
+
+  return `
+    <div class="route-step" style="${indentStyle}">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-family:var(--mono);font-size:11px;">
+        <span><span class="dot dot-ok"></span><strong>${depth > 0 ? '↳ 上游依赖 ' : ''}${esc(ct.claim_id)}</strong> (${esc(ct.author_agent)} · ${esc(ct.status)})</span>
+        <span class="mono-chip">${esc(epLabel)}</span>
+      </div>
+      <div style="font-size:11.5px;margin:3px 0;">${esc(ct.statement)}</div>
+      ${ct.status_reason ? `<div style="font-size:11px;color:var(--ink-muted);">状态说明：${esc(ct.status_reason)}</div>` : ""}
+      ${evHtml}
+      ${msgHtml}
+      ${ctrlHtml}
+    </div>
+    ${upstreamHtml}
+  `;
+}
+
+async function inspectDecisionTrace(decisionId) {
+  if (!CURRENT_RUN) return;
+  const key = CURRENT_RUN.saved_filename || CURRENT_RUN.run_id;
+  const res = await fetch(`/api/trace?file=${encodeURIComponent(key)}&decision=${encodeURIComponent(decisionId)}`);
+  const t = await res.json();
+  const box = document.getElementById("traceTreeInspector");
+  if (t.error) { box.textContent = t.error; return; }
+
+  let html = `<div class="route-step">
+    <div style="font-weight:600;">${esc(t.decision_id)} · ${esc(t.title)}</div>
+    <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:3px;">${esc(t.summary)}</div>
+  </div>`;
+
+  if ((t.supporting_claim_trees || []).length) {
+    html += `<div style="font-size:11.5px;font-weight:600;color:var(--ink);margin:8px 0 4px;">一、支撑判断与递归上游产物溯源链（区分事实与推测）</div>`;
+    t.supporting_claim_trees.forEach(ct => {
+      html += renderTraceClaimNodeHtml(ct, 0);
+    });
+  }
+
+  if ((t.rejected_claim_trees || []).length) {
+    html += `<div style="font-size:11.5px;font-weight:600;color:var(--err);margin:10px 0 4px;">二、讨论控制已拦截阻断的错误前提</div>`;
+    t.rejected_claim_trees.forEach(rct => {
+      html += `<div class="route-step" style="border-color:#fca5a5;background:#fef2f2;">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--err);"><span class="dot dot-err"></span><strong>${esc(rct.claim_id)} · REJECTED</strong> (${esc(rct.epistemic_type)})</div>
+        <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;">${esc(rct.statement)}<br/><strong>拦截处理结论：</strong>${esc(rct.status_reason)}</div>
+      </div>`;
+    });
+  }
+
+  if ((t.unresolved_uncertainties || []).length) {
+    html += `<div style="font-size:11.5px;font-weight:600;color:var(--warn);margin:10px 0 4px;">三、未解决的分歧与诚实保留的不确定性</div>`;
+    html += `<div class="route-step">
+      <ul style="margin:0;padding-left:16px;font-size:11.5px;color:var(--ink-secondary);">
+        ${t.unresolved_uncertainties.map(u => `<li style="margin-bottom:3px;">${esc(u)}</li>`).join("")}
+      </ul>
+    </div>`;
+  }
+  box.innerHTML = html;
+}
+
+// ==================== VIEW 5: SPOT-TEST & BENCHMARK LAB ====================
+function switchLabSubView(sub) {
+  document.getElementById("labTabUtBtn").classList.toggle("active", sub === "ut");
+  document.getElementById("labTabBenchBtn").classList.toggle("active", sub === "bench");
+  document.getElementById("labTabJobsBtn").classList.toggle("active", sub === "jobs");
+  document.getElementById("labSubUt").style.display = sub === "ut" ? "block" : "none";
+  document.getElementById("labSubBench").style.display = sub === "bench" ? "block" : "none";
+  document.getElementById("labSubJobs").style.display = sub === "jobs" ? "block" : "none";
+}
+
+const UT_ALT_INPUTS = {
+  forensics: {
+    desc: "答辩换输入样例 B：校园账单项目 + 注入『Kafka百万并发 + 前端100%纯手写』双虚假自述核验",
+    input: {
+      project_id: "PROJ-DATA-PIPE",
+      extra_claims_to_verify: [
+        "基于 Kafka 消息队列与 Kubernetes 微服务实现百万 QPS 账单并发清算",
+        "前端可视化看板与饼图组件 100% 由本人从零独立纯手写完成"
+      ]
+    }
+  },
+  jobmatch: {
+    desc: "答辩换输入样例 B：多智能体项目对标 Python 后端研发赛道并生成双轨能力对比图表",
+    input: {
+      project_id: "PROJ-AGENT-HUB",
+      chart_prefix: "ut_defense_alt_jobmatch",
+      constraints: {
+        target_role: "python_backend",
+        prep_days: 7,
+        hours_per_day: 2.0
+      }
+    }
+  },
+  coach: {
+    desc: "答辩换输入样例 B：数据工程岗次日急面（1天×3.0h=3.0h 硬预算 + 剔除前端实验）突击排期核验",
+    input: {
+      project_id: "PROJ-DATA-PIPE",
+      target_role: "data_engineer",
+      constraints: {
+        target_role: "data_engineer",
+        prep_days: 1,
+        hours_per_day: 3.0,
+        exclude_frontend_emphasis: true
+      }
+    }
+  },
+  resume: {
+    desc: "答辩换输入样例 B：学术文献问答项目面向 AI Agent 开发岗（剔除前端）反注水三格式导出核验",
+    input: {
+      project_id: "PROJ-RAG-VIBE",
+      target_role: "ai_agent_engineer",
+      export_prefix: "ut_defense_alt_resume",
+      constraints: {
+        candidate_name: "陈思远",
+        education: "华东师范大学 · 软件工程（本科 2027届）",
+        target_city: "上海",
+        target_role: "ai_agent_engineer",
+        prep_days: 7,
+        exclude_frontend_emphasis: true
+      }
+    }
+  }
+};
+
+function loadPresetUTInput(variant = "A") {
+  const ag = document.getElementById("utAgentSelect").value;
+  if (variant === "B" && UT_ALT_INPUTS[ag]) {
+    document.getElementById("utPresetDesc").textContent = UT_ALT_INPUTS[ag].desc;
+    document.getElementById("utJsonInput").value = JSON.stringify(UT_ALT_INPUTS[ag].input, null, 2);
+    return;
+  }
+  if (variant === "C" && INSPECT_DATA && INSPECT_DATA.bundle) {
+    const b = INSPECT_DATA.bundle;
+    const recRole = (INSPECT_DATA.job_match && INSPECT_DATA.job_match.effective_recommended_role) || "ai_agent_engineer";
+    const liveObj = {
+      project_bundle: b,
+      target_role: recRole,
+      constraints: {
+        target_role: recRole,
+        prep_days: 7,
+        hours_per_day: 2.0,
+        candidate_name: (document.getElementById("drawerCandName").value || "").trim() || "林知行",
+        education: (document.getElementById("drawerCandEdu").value || "").trim() || "华东师范大学 · 计算机科学与技术（本科 2027届）",
+        target_city: (document.getElementById("drawerCandCity").value || "").trim() || "上海"
+      }
+    };
+    if (ag === "forensics") {
+      liveObj.extra_claims_to_verify = ["项目集成了 Redis 分布式锁支撑十万 QPS 高并发"];
+    }
+    document.getElementById("utPresetDesc").textContent = `答辩现场真实项目抽测 C：直连当前左侧选中的「${b.project_name}」单独调用 ${ag}`;
+    document.getElementById("utJsonInput").value = JSON.stringify(liveObj, null, 2);
+    return;
+  }
+  const map = { forensics: "UT-FORENSICS-01", jobmatch: "UT-JOBMATCH-01", coach: "UT-COACH-01", resume: "UT-RESUME-01" };
+  const ut = (OVERVIEW.unit_tests || []).find(u => u.test_id === map[ag]);
+  if (ut) {
+    document.getElementById("utPresetDesc").textContent = `${ut.test_id}: ${ut.description}`;
+    document.getElementById("utJsonInput").value = JSON.stringify(ut.input, null, 2);
+  }
+}
+
+async function runStandaloneAgent() {
+  const agent = document.getElementById("utAgentSelect").value;
+  let inputObj = {};
+  try { inputObj = JSON.parse(document.getElementById("utJsonInput").value); }
+  catch (e) { setHeaderStatus("JSON 格式错误: " + e.message); return; }
+
+  const btn = document.getElementById("btnRunUT");
+  btn.disabled = true;
+  setHeaderStatus(`正在单独运行 ${agent}...`, true);
+  try {
+    const res = await fetch("/api/run-agent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ agent, input: inputObj })
+    });
+    const data = await res.json();
+    if (data.error) { setHeaderStatus(data.error); return; }
+    const v = data.validation || {};
+    document.getElementById("utOutputPane").innerHTML = `
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <strong><span class="dot ${v.passed ? 'dot-ok' : 'dot-err'}"></span>判定: ${v.passed ? 'PASS' : 'FAIL'} · ${esc((data.artifact || {}).artifact_id)}</strong>
+        <span style="font-family:var(--mono);font-size:11.5px;color:var(--ink-muted);">${(data.usage || {}).total_tokens || 0} tokens · ${(data.usage || {}).tool_calls || 0} tools</span>
+      </div>
+      <table>
+        <thead><tr><th>通过条件核验项</th><th>状态</th><th>实测详情</th></tr></thead>
+        <tbody>${(v.checks || []).map(c => `<tr>
+          <td>${esc(c.name)}</td>
+          <td><span class="dot ${c.passed ? 'dot-ok' : 'dot-err'}"></span>${c.passed ? 'PASS' : 'FAIL'}</td>
+          <td style="color:var(--ink-secondary);">${esc(c.detail)}</td>
+        </tr>`).join("")}</tbody>
+      </table>
+      <pre class="code-area" style="background:var(--surface-subtle);border:1px solid var(--border);padding:10px;border-radius:6px;max-height:340px;overflow:auto;margin-top:12px;">${esc(JSON.stringify(data.artifact, null, 2))}</pre>
+    `;
+    setHeaderStatus("独立任务核验完成");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderLabTables() {
+  const utRep = OVERVIEW.unit_tests_report;
+  if (utRep) {
+    document.getElementById("utReportSummaryWrap").innerHTML = `
+      <div class="pane-title"><span>全员独立任务单测记录（覆盖率 ${esc(utRep.coverage_ratio)} · 通过率 ${esc(utRep.pass_ratio)}）</span></div>
+      <table><thead><tr><th>编号</th><th>智能体</th><th>任务</th><th>结果</th><th>Tokens</th><th>工具调用</th></tr></thead>
+      <tbody>${(utRep.results || []).map(r => `<tr>
+        <td style="font-family:var(--mono);">${esc(r.test_id)}</td>
+        <td>${esc(r.agent_name)}</td>
+        <td>${esc(r.title)}</td>
+        <td><span class="dot ${r.passed ? 'dot-ok' : 'dot-err'}"></span>${r.passed ? 'PASS' : 'FAIL'}</td>
+        <td>${(r.usage || {}).total_tokens || 0}</td>
+        <td>${(r.usage || {}).tool_calls || 0}</td>
+      </tr>`).join("")}</tbody></table>`;
+  }
+
+  const bench = OVERVIEW.benchmark_summary;
+  if (bench && bench.scenarios) {
+    document.getElementById("benchmarkTableWrap").innerHTML = `
+      <div class="pane-title"><span>课程验收：5组动态调度 vs 固定轮询量化对照实验（模型: ${esc(bench.model)}）</span></div>
+      <table><thead><tr>
+        <th>实验案例（中文说明）</th><th>动态调度</th><th>固定轮询</th>
+        <th>证据链完整性</th><th>动态纠偏率</th><th>基线纠偏率</th><th>动态 Tokens (调用)</th><th>基线 Tokens (调用)</th><th>实验记录回放</th>
+      </tr></thead><tbody>${bench.scenarios.map(r => {
+        const cn = CASE_CN_NAMES[r.scenario_id] || r.title;
+        return `<tr>
+          <td><strong>${esc(cn)}</strong><div style="font-size:11.5px;color:var(--ink-muted);">${esc(r.title)} <span class="mono-chip">${esc(r.scenario_id)}</span></div></td>
+          <td><span class="dot ${r.dynamic_passed ? 'dot-ok' : 'dot-err'}"></span>${r.dynamic_passed ? 'PASS' : 'FAIL'}</td>
+          <td><span class="dot ${r.baseline_passed ? 'dot-ok' : 'dot-err'}"></span>${r.baseline_passed ? 'PASS' : 'FAIL'}</td>
+          <td>${r.dynamic_evidence_rate}%</td>
+          <td>${r.dynamic_error_blocking_rate !== null ? r.dynamic_error_blocking_rate + '%' : '不适用'}</td>
+          <td>${r.baseline_error_blocking_rate !== null ? r.baseline_error_blocking_rate + '%' : '不适用'}</td>
+          <td style="font-family:var(--mono);">${r.dynamic_tokens} (${r.dynamic_calls})</td>
+          <td style="font-family:var(--mono);">${r.baseline_tokens} (${r.baseline_calls})</td>
+          <td style="white-space:nowrap;">
+            <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="replayBenchmarkInLab('${esc(r.scenario_id)}_dynamic.json', '${esc(cn)} · 动态调度')">动态回放</button>
+            <button class="btn" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="replayBenchmarkInLab('${esc(r.scenario_id)}_baseline.json', '${esc(cn)} · 固定轮询基线')">基线回放</button>
+            <button class="btn btn-primary" style="height:24px;font-size:11.5px;padding:0 8px;" onclick="openBenchmarkInTransparentChat('${esc(r.scenario_id)}_dynamic.json')">透明对质视图</button>
+          </td>
+        </tr>`;
+      }).join("")}</tbody></table>`;
+  }
+
+  const jobs = OVERVIEW.jobs || [];
+  document.getElementById("jobsCatalogTableWrap").innerHTML = `
+    <table><thead><tr><th>岗位ID</th><th>赛道</th><th>岗位名称</th><th>企业层级与来源</th><th>参考薪资</th><th>必会技能要求</th></tr></thead>
+    <tbody>${jobs.map(j => `<tr>
+      <td style="font-family:var(--mono);">${esc(j.job_id)}</td>
+      <td style="font-family:var(--mono);font-size:11.5px;">${esc(j.role_key)}</td>
+      <td style="font-weight:500;">${esc(j.job_title)}</td>
+      <td style="color:var(--ink-secondary);">${esc(j.company_tier)}</td>
+      <td style="font-family:var(--mono);font-size:11.5px;">${esc(j.salary_range)}</td>
+      <td>${(j.must_have_skills || []).map(s => `<span class="mono-chip">${esc(s)}</span>`).join("")}</td>
+    </tr>`).join("")}</tbody></table>`;
+}
+
+async function openBenchmarkInTransparentChat(fname) {
+  setHeaderStatus(`正在加载透明对质回放 ${fname}...`, true);
+  const res = await fetch(`/api/load-run?file=${encodeURIComponent(fname)}`);
+  const rec = await res.json();
+  setHeaderStatus("就绪");
+  if (rec.error) return;
+  rec.saved_filename = fname;
+  CURRENT_RUN = rec;
+  if (ACTIVE_WS) PROJECT_CHAT_MAP[ACTIVE_WS.workspace_key] = rec;
+  switchView("session");
+  renderSessionPane(rec);
+  renderResumePane(rec);
+}
+
+async function replayBenchmarkInLab(fname, label) {
+  setHeaderStatus(`加载评测档案 ${label}...`, true);
+  const res = await fetch(`/api/load-run?file=${encodeURIComponent(fname)}`);
+  const rec = await res.json();
+  setHeaderStatus("就绪");
+  if (rec.error) return;
+  const box = document.getElementById("labReplayContainer");
+  const msgs = (rec.messages || []).map(m => `
+    <div style="padding:8px 0;border-bottom:1px solid #f1f1f3;">
+      <div style="font-size:11.5px;"><strong>${esc(m.sender)}</strong> <span style="font-family:var(--mono);color:var(--ink-muted);">Step ${m.step_id}</span> ${m.isolated_off_topic ? '<span class="mono-chip" style="color:var(--err);">偏题已隔离</span>' : ''}</div>
+      <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">${esc(m.content)}</div>
+    </div>
+  `).join("");
+  const routes = (rec.routing_decisions || []).map(rd => `
+    <div class="route-step">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--ink-muted);">#${rd.step_id} ${esc(rd.decision_layer)} → ${esc(rd.target_agent || "")}</div>
+      <div style="font-weight:600;">${esc(rd.action)}</div>
+      <div style="font-size:11.5px;color:var(--ink-secondary);">${esc(rd.rationale)}</div>
+    </div>
+  `).join("");
+  box.innerHTML = `
+    <div style="border:1px solid var(--border);border-radius:8px;padding:16px;background:var(--surface-subtle);">
+      <div class="pane-title">
+        <span>实验档案回放：${esc(label)}</span>
+        <button class="btn" style="height:24px;font-size:11.5px;" onclick="document.getElementById('labReplayContainer').innerHTML=''">收起回放</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:16px;max-height:420px;overflow-y:auto;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px;">${msgs}</div>
+        <div>${routes}</div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== JD DRAWER HELPERS ====================
+function fillSampleJd(key) {
+  const item = SAMPLE_JDS[key];
+  if (!item) return;
+  document.getElementById("customJdTitle").value = item.title;
+  document.getElementById("customJdText").value = item.text;
+  document.getElementById("enableCustomJd").checked = true;
+  previewCustomJdParse();
+}
+
+async function previewCustomJdParse() {
+  const txt = document.getElementById("customJdText").value.trim();
+  const ttl = document.getElementById("customJdTitle").value.trim();
+  if (!txt) return;
+  const res = await fetch("/api/parse-jd", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jd_text: txt, jd_title: ttl })
+  });
+  const data = await res.json();
+  if (data.error) return;
+  const p = data.parsed_jd;
+  document.getElementById("customJdPreview").innerHTML =
+    `<div style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-subtle);">
+      <div><strong>${esc(p.job_title)}</strong> · ${esc(p.salary_range)}</div>
+      <div style="margin-top:4px;">必会: ${(p.must_have_skills || []).map(s => `<span class="mono-chip">${esc(s)}</span>`).join("")}</div>
+      <div style="margin-top:3px;">加分: ${(p.bonus_skills || []).map(s => `<span class="mono-chip">${esc(s)}</span>`).join("") || "无"}</div>
+    </div>`;
+}
+
+async function applyJdSettingsToProject() {
+  closeJdDrawer();
+  if (ACTIVE_WS) await selectWorkspace(ACTIVE_WS.workspace_key);
+}
+
+window.addEventListener("DOMContentLoaded", bootApp);
+</script>
+</body>
+</html>

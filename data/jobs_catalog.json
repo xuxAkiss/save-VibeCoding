@@ -1,0 +1,419 @@
+{
+  "catalog_metadata": {
+    "source_note": "依据国内一线互联网大厂、云计算厂商、AI独角兽及金融科技企业公开校招/日常实习JD脱敏整理（共8大技术赛道、16个代表性岗位）",
+    "version": "2.0"
+  },
+  "jobs": [
+    {
+      "job_id": "JD-AGENT-01",
+      "role_key": "ai_agent_engineer",
+      "job_title": "AI Agent 应用开发工程师（校招/实习）",
+      "company_tier": "一线互联网大厂 · AI应用研发部",
+      "source_tag": "公开校招JD脱敏 · 大厂AI生产力工具线",
+      "salary_range": "280-420元/天 | 校招 24k-34k×15",
+      "jd_excerpt": "负责多智能体编排与工具调用工作流研发；要求扎实的 Python 工程能力，熟悉 Prompt 结构化输出（JSON Schema/Pydantic）、REST 接口容错与状态机设计；有证据溯源或自动化评测经验优先。",
+      "must_have_skills": [
+        "Python",
+        "LLM Prompt & Structured Output",
+        "Multi-Agent Orchestration",
+        "Pydantic / Schema Validation",
+        "HTTPX / REST API Client"
+      ],
+      "bonus_skills": [
+        "RAG / Vector Retrieval",
+        "Unit Testing & Verification",
+        "Evidence Ledger / DAG Traceability",
+        "HTTP Server / Web Backend"
+      ],
+      "hard_gate_skills": [
+        "Python",
+        "LLM Prompt & Structured Output"
+      ],
+      "radar_target": [80, 70, 88, 75, 60, 65],
+      "focus_summary": "重点考察多智能体状态机编排、结构化输出可靠性、工具调用容错与证据可观测性，反对纯调包黑盒演示。"
+    },
+    {
+      "job_id": "JD-AGENT-02",
+      "role_key": "ai_agent_engineer",
+      "job_title": "大模型 RAG 与知识库工程实习生",
+      "company_tier": "AI Native 独角兽 · 企业知识引擎组",
+      "source_tag": "公开实习JD脱敏 · 垂直大模型独角兽",
+      "salary_range": "250-350元/天 | 校招 21k-30k×14",
+      "jd_excerpt": "参与企业文档解析、分块向量检索（FAISS/Milvus）与带引文约束的问答链路开发；要求掌握 Python、结构化 Prompt 与向量检索消融评测，熟悉 PDF/DOCX 文档处理加分。",
+      "must_have_skills": [
+        "Python",
+        "LLM Prompt & Structured Output",
+        "RAG / Vector Retrieval",
+        "Pydantic / Schema Validation"
+      ],
+      "bonus_skills": [
+        "Pandas / NumPy Data Processing",
+        "Document Generation (DOCX/PDF)",
+        "HTTPX / REST API Client",
+        "Unit Testing & Verification"
+      ],
+      "hard_gate_skills": [
+        "Python",
+        "LLM Prompt & Structured Output"
+      ],
+      "radar_target": [75, 68, 86, 72, 55, 62],
+      "focus_summary": "重点追问 Chunk 切分重叠率、向量距离度量及精确关键词召回退化问题。"
+    },
+    {
+      "job_id": "JD-AGENT-03",
+      "role_key": "ai_agent_engineer",
+      "job_title": "AI Coding 研发效能工具开发工程师",
+      "company_tier": "头部云厂商 · 开发者工具链团队",
+      "source_tag": "公开校招JD脱敏 · 云厂商IDE插件与CLI组",
+      "salary_range": "260-400元/天 | 校招 23k-32k×15",
+      "jd_excerpt": "构建基于 LLM 的代码静态分析、CLI 辅助开发工具与 Agent 评测沙箱；要求精通 Python，熟悉 AST 语法树分析、命令行工程化与自动化单元测试。",
+      "must_have_skills": [
+        "Python",
+        "AST / Static Code Analysis",
+        "CLI Tooling (Typer/Argparse)",
+        "LLM Prompt & Structured Output",
+        "Unit Testing & Verification"
+      ],
+      "bonus_skills": [
+        "Multi-Agent Orchestration",
+        "Pydantic / Schema Validation",
+        "HTTPX / REST API Client"
+      ],
+      "hard_gate_skills": [
+        "Python",
+        "LLM Prompt & Structured Output"
+      ],
+      "radar_target": [86, 68, 82, 85, 50, 70],
+      "focus_summary": "看重代码 AST 解析、CLI 工具链与确定性校验结合能力。"
+    },
+    {
+      "job_id": "JD-BACKEND-01",
+      "role_key": "python_backend",
+      "job_title": "Python 后端研发工程师（校招/实习）",
+      "company_tier": "中型成长型科技企业 · 云计算SaaS研发部",
+      "source_tag": "公开校招JD脱敏 · 企业级SaaS后端",
+      "salary_range": "220-350元/天 | 校招 18k-26k×14",
+      "jd_excerpt": "负责业务后端 RESTful API 服务、关系型数据库表结构设计与数据一致性保障；要求掌握 Python 后端开发、SQL 索引与事务隔离、入参 Schema 校验及单元测试。",
+      "must_have_skills": [
+        "Python",
+        "HTTP Server / Web Backend",
+        "SQLite / SQL Database",
+        "Pydantic / Schema Validation",
+        "Unit Testing & Verification"
+      ],
+      "bonus_skills": [
+        "Asyncio / Concurrency",
+        "HTTPX / REST API Client",
+        "CLI Tooling (Typer/Argparse)",
+        "AST / Static Code Analysis"
+      ],
+      "hard_gate_skills": [
+        "Python"
+      ],
+      "radar_target": [82, 88, 55, 80, 45, 78],
+      "focus_summary": "重点考察接口契约设计、SQL 建表与事务一致性、并发线程安全及异常边界单测，不强求前端视觉复杂度。"
+    },
+    {
+      "job_id": "JD-BACKEND-02",
+      "role_key": "python_backend",
+      "job_title": "AI 平台后端服务研发实习生（Python）",
+      "company_tier": "一线云厂商 · MaaS模型服务网关组",
+      "source_tag": "公开实习JD脱敏 · 云计算MaaS平台",
+      "salary_range": "260-380元/天 | 校招 22k-30k×15",
+      "jd_excerpt": "负责大模型推理网关编排层、Token 计量账本与异步任务调度后端开发；要求熟悉 Python 并发编程（多线程/Asyncio）、HTTP 客户端超时重试与 SQLite/PostgreSQL 状态持久化。",
+      "must_have_skills": [
+        "Python",
+        "HTTP Server / Web Backend",
+        "HTTPX / REST API Client",
+        "Asyncio / Concurrency",
+        "SQLite / SQL Database"
+      ],
+      "bonus_skills": [
+        "Pydantic / Schema Validation",
+        "Unit Testing & Verification",
+        "Docker / Kubernetes Microservices"
+      ],
+      "hard_gate_skills": [
+        "Python"
+      ],
+      "radar_target": [80, 86, 65, 78, 40, 84],
+      "focus_summary": "重点考察多线程/异步并发锁粒度、外部 API 重试容错与计量准确性。"
+    },
+    {
+      "job_id": "JD-BACKEND-03",
+      "role_key": "python_backend",
+      "job_title": "后端开发工程师（内部系统与自动化工具）",
+      "company_tier": "外企研发中心 · 工程数字化团队",
+      "source_tag": "公开校招JD脱敏 · 跨国科技企业上海研发中心",
+      "salary_range": "240-320元/天 | 校招 19k-25k×13",
+      "jd_excerpt": "开发内部文档自动化导出、报表服务与 REST 数据接口；要求 Python 代码规范整洁、重视自动化单元测试与无依赖可维护性，熟悉 PDF/Word 报表生成优先。",
+      "must_have_skills": [
+        "Python",
+        "HTTP Server / Web Backend",
+        "Pydantic / Schema Validation",
+        "Unit Testing & Verification"
+      ],
+      "bonus_skills": [
+        "Document Generation (DOCX/PDF)",
+        "SQLite / SQL Database",
+        "CLI Tooling (Typer/Argparse)"
+      ],
+      "hard_gate_skills": [
+        "Python"
+      ],
+      "radar_target": [82, 80, 50, 85, 50, 68],
+      "focus_summary": "极其看重代码可维护性、测试覆盖率与文档自动化质量。"
+    },
+    {
+      "job_id": "JD-FULLSTACK-01",
+      "role_key": "fullstack_web",
+      "job_title": "AI 全栈产品工程师（Web + LLM）",
+      "company_tier": "AI Native 创业团队 · 核心产品组",
+      "source_tag": "公开校招JD脱敏 · AI应用出海团队",
+      "salary_range": "240-380元/天 | 校招 20k-28k×14",
+      "jd_excerpt": "独立负责从 Python + LLM 后端到交互式 Web 看板的全链路快速迭代；要求掌握 HTML/CSS/JS 前端交互、SVG/图表渲染及后端接口开发。",
+      "must_have_skills": [
+        "Python",
+        "HTTP Server / Web Backend",
+        "HTML/CSS/JS Interactive UI",
+        "LLM Prompt & Structured Output"
+      ],
+      "bonus_skills": [
+        "React / Vue Frontend",
+        "SQLite / SQL Database",
+        "Matplotlib / Data Visualization",
+        "Document Generation (DOCX/PDF)"
+      ],
+      "hard_gate_skills": [
+        "HTML/CSS/JS Interactive UI"
+      ],
+      "radar_target": [74, 72, 75, 68, 86, 60],
+      "focus_summary": "关注前后端闭环交付速度、XSS安全转义、交互体验与数据可视化呈现能力。"
+    },
+    {
+      "job_id": "JD-FULLSTACK-02",
+      "role_key": "fullstack_web",
+      "job_title": "前端与全栈可视化开发工程师（React/TS）",
+      "company_tier": "中大型互联网 · 商业智能BI平台部",
+      "source_tag": "公开校招JD脱敏 · 数据可视化平台",
+      "salary_range": "220-340元/天 | 校招 19k-27k×15",
+      "jd_excerpt": "负责复杂数据工作台与可视化组件库研发；硬性要求精通现代前端框架（React/Vue/TypeScript）与原生 DOM/SVG，具备 Python 后端联调能力加分。",
+      "must_have_skills": [
+        "React / Vue Frontend",
+        "HTML/CSS/JS Interactive UI",
+        "HTTP Server / Web Backend"
+      ],
+      "bonus_skills": [
+        "Matplotlib / Data Visualization",
+        "Python"
+      ],
+      "hard_gate_skills": [
+        "React / Vue Frontend",
+        "HTML/CSS/JS Interactive UI"
+      ],
+      "radar_target": [72, 60, 50, 70, 94, 58],
+      "focus_summary": "硬性考察 React/Vue 组件架构与前端性能优化，纯 AI 代写静态 HTML 页面难以通过深挖。"
+    },
+    {
+      "job_id": "JD-DATA-01",
+      "role_key": "data_engineer",
+      "job_title": "数据工程与分析开发工程师",
+      "company_tier": "头部金融科技 / 券商金科数据平台",
+      "source_tag": "公开校招JD脱敏 · 金融清算与数据对账部",
+      "salary_range": "200-320元/天 | 校招 18k-26k×15",
+      "jd_excerpt": "负责交易账单 ETL 清洗管道、SQL 多维对账核验与可视化报表生成；要求精通 SQL 索引优化、Python Pandas/NumPy 向量化处理及浮点精度对账测试。",
+      "must_have_skills": [
+        "Python",
+        "SQLite / SQL Database",
+        "Pandas / NumPy Data Processing",
+        "Matplotlib / Data Visualization"
+      ],
+      "bonus_skills": [
+        "Unit Testing & Verification",
+        "CLI Tooling (Typer/Argparse)",
+        "Pydantic / Schema Validation"
+      ],
+      "hard_gate_skills": [
+        "SQLite / SQL Database",
+        "Pandas / NumPy Data Processing"
+      ],
+      "radar_target": [72, 84, 45, 75, 72, 65],
+      "focus_summary": "核心考察 SQL 多表聚合优化、脏数据清洗管道确定性与金额/指标零误差对账。"
+    },
+    {
+      "job_id": "JD-DATA-02",
+      "role_key": "data_engineer",
+      "job_title": "大模型数据合成与评测数据工程师",
+      "company_tier": "大模型企业 · 数据基建与对齐组",
+      "source_tag": "公开实习JD脱敏 · AI数据基建团队",
+      "salary_range": "250-380元/天 | 校招 22k-31k×15",
+      "jd_excerpt": "构建高质量 Agent 轨迹日志清洗管线（JSONL/Zstd 批处理）、思维链格式校验与自动化质量过滤；要求熟悉 Python 数据清洗、Pydantic 强校验与 LLM API 批处理。",
+      "must_have_skills": [
+        "Python",
+        "Pandas / NumPy Data Processing",
+        "Pydantic / Schema Validation",
+        "LLM Prompt & Structured Output"
+      ],
+      "bonus_skills": [
+        "SQLite / SQL Database",
+        "AST / Static Code Analysis",
+        "Unit Testing & Verification"
+      ],
+      "hard_gate_skills": [
+        "Python",
+        "Pandas / NumPy Data Processing"
+      ],
+      "radar_target": [76, 78, 78, 80, 55, 65],
+      "focus_summary": "看重大规模 JSONL 对话日志解析、脱敏清洗与数据契约校验。"
+    },
+    {
+      "job_id": "JD-QADEV-01",
+      "role_key": "qa_dev",
+      "job_title": "测试开发工程师（AI 系统质量保障方向）",
+      "company_tier": "头部互联网 · 基础架构质量工程部",
+      "source_tag": "公开校招JD脱敏 · 大厂质量保障部",
+      "salary_range": "220-350元/天 | 校招 19k-28k×15",
+      "jd_excerpt": "设计和开发面向 LLM / 多智能体系统的确定性评测门禁、Mock 回归测试框架与证据一致性审计工具；要求扎实的 Python 自动化测试与接口契约校验功底。",
+      "must_have_skills": [
+        "Python",
+        "Unit Testing & Verification",
+        "Pydantic / Schema Validation",
+        "HTTPX / REST API Client"
+      ],
+      "bonus_skills": [
+        "AST / Static Code Analysis",
+        "Evidence Ledger / DAG Traceability",
+        "CLI Tooling (Typer/Argparse)"
+      ],
+      "hard_gate_skills": [
+        "Python",
+        "Unit Testing & Verification"
+      ],
+      "radar_target": [80, 68, 65, 92, 50, 72],
+      "focus_summary": "重点考察自动化断言体系、大模型非确定性输出的确定性门禁评测与回归测试框架设计。"
+    },
+    {
+      "job_id": "JD-QADEV-02",
+      "role_key": "qa_dev",
+      "job_title": "服务端自动化测试开发实习生",
+      "company_tier": "知名电商平台 · 交易质量技术部",
+      "source_tag": "公开实习JD脱敏 · 电商交易测开",
+      "salary_range": "200-300元/天 | 校招 18k-25k×15",
+      "jd_excerpt": "负责服务端 HTTP 接口自动化测试、数据库对账校验脚本及异常注入测试；要求熟悉 Python unittest/pytest、SQL 数据核对与 HTTP 协议。",
+      "must_have_skills": [
+        "Python",
+        "Unit Testing & Verification",
+        "SQLite / SQL Database",
+        "HTTP Server / Web Backend"
+      ],
+      "bonus_skills": [
+        "HTTPX / REST API Client",
+        "Pydantic / Schema Validation"
+      ],
+      "hard_gate_skills": [
+        "Python",
+        "Unit Testing & Verification"
+      ],
+      "radar_target": [75, 80, 45, 90, 45, 70],
+      "focus_summary": "注重正负向边界用例设计、事务回滚核验与接口幂等性测试。"
+    },
+    {
+      "job_id": "JD-ALGO-01",
+      "role_key": "llm_algorithm",
+      "job_title": "大模型算法工程师（预训练与微调方向）",
+      "company_tier": "大模型基座实验室 · 核心算法部",
+      "source_tag": "公开校招JD脱敏 · 顶级AI实验室",
+      "salary_range": "400-600元/天 | 校招 35k-50k×16",
+      "jd_excerpt": "负责基座模型 SFT 指令微调、LoRA/RLHF 对齐训练与分布式显存优化；硬性要求精通 PyTorch 训练框架与深度学习底层原理，纯调用 API 的应用项目不符合岗位门槛。",
+      "must_have_skills": [
+        "Python",
+        "PyTorch / Model Fine-tuning",
+        "Pandas / NumPy Data Processing",
+        "LLM Prompt & Structured Output"
+      ],
+      "bonus_skills": [
+        "RAG / Vector Retrieval",
+        "Asyncio / Concurrency"
+      ],
+      "hard_gate_skills": [
+        "PyTorch / Model Fine-tuning"
+      ],
+      "radar_target": [75, 60, 95, 78, 40, 85],
+      "focus_summary": "硬性要求 PyTorch 训练框架、LoRA/SFT 微调实验、损失函数与显存优化实证，纯 API 调用项目无法通过初筛。"
+    },
+    {
+      "job_id": "JD-ALGO-02",
+      "role_key": "llm_algorithm",
+      "job_title": "NLP 与检索增强算法实习生（Embedding 微调）",
+      "company_tier": "头部搜索大厂 · 语义检索算法部",
+      "source_tag": "公开实习JD脱敏 · 搜索推荐算法组",
+      "salary_range": "350-500元/天 | 校招 30k-42k×16",
+      "jd_excerpt": "负责稠密检索 Embedding 模型对比学习训练与 Reranker 微调；硬性要求具备 PyTorch 模型训练与向量检索实验经验。",
+      "must_have_skills": [
+        "Python",
+        "PyTorch / Model Fine-tuning",
+        "RAG / Vector Retrieval",
+        "Pandas / NumPy Data Processing"
+      ],
+      "bonus_skills": [
+        "LLM Prompt & Structured Output"
+      ],
+      "hard_gate_skills": [
+        "PyTorch / Model Fine-tuning"
+      ],
+      "radar_target": [70, 58, 92, 76, 38, 80],
+      "focus_summary": "要求对比学习 InfoNCE Loss 推导与 PyTorch 微调代码实证。"
+    },
+    {
+      "job_id": "JD-DIST-01",
+      "role_key": "distributed_backend",
+      "job_title": "高并发分布式后端开发工程师（Java / Go 微服务）",
+      "company_tier": "一线互联网大厂 · 核心交易中间件部",
+      "source_tag": "公开校招JD脱敏 · 高并发微服务对照岗",
+      "salary_range": "280-420元/天 | 校招 24k-34k×16",
+      "jd_excerpt": "负责高并发交易链路微服务开发；硬性要求精通 Java/Spring Cloud 或 Go 语言，深入掌握 Redis 分布式缓存、Kafka 消息队列削峰与 Kubernetes 容器编排。",
+      "must_have_skills": [
+        "Java / Spring Ecosystem",
+        "Redis / Distributed Cache",
+        "Kafka / Message Queue",
+        "Docker / Kubernetes Microservices",
+        "SQLite / SQL Database"
+      ],
+      "bonus_skills": [
+        "Go / C++ High-Perf Backend",
+        "Asyncio / Concurrency",
+        "Unit Testing & Verification"
+      ],
+      "hard_gate_skills": [
+        "Redis / Distributed Cache"
+      ],
+      "radar_target": [85, 92, 40, 82, 35, 95],
+      "focus_summary": "典型高并发微服务岗：用于对照揭示单机 Python Vibe 项目不可强行虚构 Redis/Kafka/微服务经历。"
+    },
+    {
+      "job_id": "JD-CLOUD-01",
+      "role_key": "cloud_devops",
+      "job_title": "云原生与研发平台工程实习生（DevOps / PaaS）",
+      "company_tier": "公有云厂商 · 容器与Serverless平台部",
+      "source_tag": "公开实习JD脱敏 · 云原生PaaS组",
+      "salary_range": "240-360元/天 | 校招 20k-29k×15",
+      "jd_excerpt": "参与云原生 CI/CD 流水线、容器编排管控服务及 CLI 运维工具研发；硬性要求熟悉 Docker/Kubernetes 容器化技术，具备 Python/Go 自动化工具与接口测试开发经验。",
+      "must_have_skills": [
+        "Docker / Kubernetes Microservices",
+        "Python",
+        "CLI Tooling (Typer/Argparse)",
+        "HTTP Server / Web Backend"
+      ],
+      "bonus_skills": [
+        "Go / C++ High-Perf Backend",
+        "Unit Testing & Verification",
+        "HTTPX / REST API Client"
+      ],
+      "hard_gate_skills": [
+        "Docker / Kubernetes Microservices"
+      ],
+      "radar_target": [82, 80, 50, 82, 40, 88],
+      "focus_summary": "硬性要求容器编排与云原生部署实操证据。"
+    }
+  ]
+}

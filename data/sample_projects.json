@@ -1,0 +1,317 @@
+{
+  "projects": [
+    {
+      "project_id": "PROJ-AGENT-HUB",
+      "project_name": "CampusFlow 多智能体课程实验评审与协作工作台",
+      "workspace_path": "D:/projects/campusflow-agent-hub",
+      "source_tools": ["antigravity", "codex"],
+      "fixture_logs": [
+        "log_fixtures/antigravity_campusflow.jsonl",
+        "log_fixtures/codex_campusflow.jsonl.zst"
+      ],
+      "description": "面向高校计算机课程实验提交的多智能体代码互评与讨论工作台，支持结构化 Schema 校验、状态机路由与本地历史存储。",
+      "declared_dependencies": ["pydantic", "httpx", "python-dotenv", "typer", "rich"],
+      "detected_techs": [
+        "Python",
+        "Pydantic / Schema Validation",
+        "HTTPX / REST API Client",
+        "Multi-Agent Orchestration",
+        "Evidence Ledger / DAG Traceability",
+        "LLM Prompt & Structured Output",
+        "Unit Testing & Verification",
+        "SQLite / SQL Database",
+        "Asyncio / Concurrency",
+        "HTML/CSS/JS Interactive UI",
+        "HTTP Server / Web Backend"
+      ],
+      "total_code_lines": 940,
+      "test_file_count": 3,
+      "files": [
+        {
+          "rel_path": "src/schemas.py",
+          "language": "python",
+          "lines": 195,
+          "imports": ["pydantic", "enum", "datetime"],
+          "classes": ["ReviewRubric", "AgentVerdict", "EvidenceNode", "SessionRun"],
+          "functions": ["utc_now"],
+          "is_test": false
+        },
+        {
+          "rel_path": "src/llm_gateway.py",
+          "language": "python",
+          "lines": 145,
+          "imports": ["httpx", "json", "time"],
+          "classes": ["CampusLLMGateway"],
+          "functions": ["extract_strict_json", "chat_json"],
+          "is_test": false
+        },
+        {
+          "rel_path": "src/orchestrator.py",
+          "language": "python",
+          "lines": 240,
+          "imports": ["json", "uuid"],
+          "classes": ["ReviewStateMachine", "EvidenceDAG"],
+          "functions": ["dispatch_next_agent", "verify_convergence"],
+          "is_test": false
+        },
+        {
+          "rel_path": "src/storage_sqlite.py",
+          "language": "python",
+          "lines": 110,
+          "imports": ["sqlite3", "threading"],
+          "classes": ["SQLiteRunStore"],
+          "functions": ["init_wal_schema", "save_run", "query_recent_runs"],
+          "is_test": false
+        },
+        {
+          "rel_path": "src/web_dashboard.py",
+          "language": "python",
+          "lines": 90,
+          "imports": ["http", "threading", "json"],
+          "classes": ["DashboardRequestHandler"],
+          "functions": ["run_threaded_server"],
+          "is_test": false
+        },
+        {
+          "rel_path": "src/static/index.html",
+          "language": "html",
+          "lines": 85,
+          "imports": [],
+          "classes": [],
+          "functions": [],
+          "is_test": false
+        },
+        {
+          "rel_path": "tests/test_orchestrator.py",
+          "language": "python",
+          "lines": 75,
+          "imports": ["unittest"],
+          "classes": ["TestReviewStateMachine"],
+          "functions": ["test_conflict_recheck_loop", "test_proxy_bypass_config"],
+          "is_test": true
+        }
+      ],
+      "turns": [],
+      "user_claimed_highlights": [
+        "亲自设计基于 Pydantic 强类型 Schema 与证据 DAG 的多智能体动态评审状态机，定位并修复 HTTPX 本地代理拦截超时问题",
+        "构建离线 Mock 单元测试验证冲突打回重审闭环"
+      ]
+    },
+    {
+      "project_id": "PROJ-RAG-VIBE",
+      "project_name": "DocPulse 学术文献快速问答小助手",
+      "workspace_path": "D:/projects/docpulse-rag",
+      "source_tools": ["claude_code", "deepseek_harness"],
+      "fixture_logs": [
+        "log_fixtures/claude_docpulse.jsonl",
+        "log_fixtures/dsh_docpulse.v4.jsonl.zstd"
+      ],
+      "description": "使用 Claude Code 与 DeepSeek Harness 快速 Vibe 出来的本地论文检索问答工具，用户主要调优了命令行交互与引用提示词，底层向量切块与服务端均由 AI 一键生成。",
+      "declared_dependencies": ["httpx", "pydantic", "typer", "faiss-cpu", "numpy", "pandas", "reportlab"],
+      "detected_techs": [
+        "Python",
+        "LLM Prompt & Structured Output",
+        "Pydantic / Schema Validation",
+        "HTTPX / REST API Client",
+        "CLI Tooling (Typer/Argparse)",
+        "RAG / Vector Retrieval",
+        "Pandas / NumPy Data Processing",
+        "HTTP Server / Web Backend",
+        "Document Generation (DOCX/PDF)"
+      ],
+      "total_code_lines": 620,
+      "test_file_count": 0,
+      "files": [
+        {
+          "rel_path": "cli_app.py",
+          "language": "python",
+          "lines": 140,
+          "imports": ["typer", "json"],
+          "classes": [],
+          "functions": ["ask_paper", "export_notes"],
+          "is_test": false
+        },
+        {
+          "rel_path": "prompt_templates.py",
+          "language": "python",
+          "lines": 115,
+          "imports": ["json"],
+          "classes": ["CitationPromptBuilder"],
+          "functions": ["build_json_citation_prompt"],
+          "is_test": false
+        },
+        {
+          "rel_path": "rag_indexer.py",
+          "language": "python",
+          "lines": 185,
+          "imports": ["faiss", "numpy", "pandas"],
+          "classes": ["PaperVectorStore"],
+          "functions": ["chunk_and_index", "search_top_k"],
+          "is_test": false
+        },
+        {
+          "rel_path": "api_server.py",
+          "language": "python",
+          "lines": 105,
+          "imports": ["http", "json"],
+          "classes": ["PaperAPIHandler"],
+          "functions": ["start_api"],
+          "is_test": false
+        },
+        {
+          "rel_path": "pdf_exporter.py",
+          "language": "python",
+          "lines": 75,
+          "imports": ["reportlab"],
+          "classes": [],
+          "functions": ["render_reading_card_pdf"],
+          "is_test": false
+        }
+      ],
+      "turns": [],
+      "user_claimed_highlights": [
+        "设计严格带页码引用的学术问答 JSON 提示词协议与 Typer 命令行参数交互流"
+      ]
+    },
+    {
+      "project_id": "PROJ-DATA-PIPE",
+      "project_name": "FinTrack 校园账单确定性对账与分析服务端",
+      "workspace_path": "D:/projects/fintrack-ledger",
+      "source_tools": ["codex", "deepseek_harness"],
+      "fixture_logs": [],
+      "description": "个人独立设计 SQLite 账本表结构、REST 对账接口与边界单测，并用 AI 辅助生成统计图表与简单网页看板。",
+      "declared_dependencies": ["pydantic", "pandas", "numpy", "matplotlib"],
+      "detected_techs": [
+        "Python",
+        "SQLite / SQL Database",
+        "HTTP Server / Web Backend",
+        "Pydantic / Schema Validation",
+        "Pandas / NumPy Data Processing",
+        "Unit Testing & Verification",
+        "Matplotlib / Data Visualization",
+        "HTML/CSS/JS Interactive UI"
+      ],
+      "total_code_lines": 790,
+      "test_file_count": 2,
+      "files": [
+        {
+          "rel_path": "src/db_ledger.py",
+          "language": "python",
+          "lines": 230,
+          "imports": ["sqlite3", "decimal"],
+          "classes": ["TransactionLedgerDB"],
+          "functions": ["create_indexes", "insert_atomic_batch", "reconcile_monthly_sum"],
+          "is_test": false
+        },
+        {
+          "rel_path": "src/api_handler.py",
+          "language": "python",
+          "lines": 195,
+          "imports": ["http", "json", "pydantic"],
+          "classes": ["LedgerHTTPHandler", "BillQuerySchema"],
+          "functions": ["do_GET", "do_POST"],
+          "is_test": false
+        },
+        {
+          "rel_path": "src/cleaner.py",
+          "language": "python",
+          "lines": 150,
+          "imports": ["pandas", "numpy"],
+          "classes": ["CSVBillCleaner"],
+          "functions": ["clean_and_deduplicate"],
+          "is_test": false
+        },
+        {
+          "rel_path": "src/charts.py",
+          "language": "python",
+          "lines": 95,
+          "imports": ["matplotlib"],
+          "classes": [],
+          "functions": ["plot_monthly_pie"],
+          "is_test": false
+        },
+        {
+          "rel_path": "src/web/view.html",
+          "language": "html",
+          "lines": 55,
+          "imports": [],
+          "classes": [],
+          "functions": [],
+          "is_test": false
+        },
+        {
+          "rel_path": "tests/test_reconcile.py",
+          "language": "python",
+          "lines": 65,
+          "imports": ["unittest"],
+          "classes": ["TestLedgerReconcile"],
+          "functions": ["test_rollback_on_duplicate_tx", "test_cent_precision"],
+          "is_test": true
+        }
+      ],
+      "turns": [
+        {
+          "turn_id": "CDX-T001",
+          "source_tool": "codex",
+          "role": "user",
+          "text": "我要设计一个校园账单对账后端：数据库用 SQLite，金额字段必须存整数『分』避免浮点误差，建立 (student_id, tx_time) 复合索引，并用 Pydantic 校验分页入参。",
+          "intent_category": "ARCHITECTURAL_DECISION",
+          "mentioned_techs": ["Python", "SQLite / SQL Database", "Pydantic / Schema Validation", "HTTP Server / Web Backend"]
+        },
+        {
+          "turn_id": "CDX-T002",
+          "source_tool": "codex",
+          "role": "user",
+          "text": "Pandas 清洗 CSV 时发现有重复流水号和空金额行，这里不能静默 dropna，请改成隔离进 error_rows 并补一个 unittest 单测验证事务回滚和分账精度。",
+          "intent_category": "DEBUG_REVIEW",
+          "mentioned_techs": ["Pandas / NumPy Data Processing", "Unit Testing & Verification", "SQLite / SQL Database"]
+        },
+        {
+          "turn_id": "DSH-T003",
+          "source_tool": "deepseek_harness",
+          "role": "user",
+          "text": "帮我直接写个好看的前端页面和饼图就行，全部你直接搞定。",
+          "intent_category": "VIBE_DELEGATION",
+          "mentioned_techs": ["HTML/CSS/JS Interactive UI"]
+        }
+      ],
+      "user_claimed_highlights": [
+        "基于 SQLite 整数分存储与复合索引实现零精度误差账单对账后端，并编写事务回滚与脏数据隔离单元测试"
+      ]
+    },
+    {
+      "project_id": "PROJ-TOY-SCRIPT",
+      "project_name": "HelloWeather 一句话天气命令行玩具脚本",
+      "workspace_path": "D:/projects/hello-weather",
+      "source_tools": ["codex"],
+      "fixture_logs": [],
+      "description": "仅 42 行单文件 Python 天气打印小脚本，全程由用户一句话让 AI 生成，无数据库、无服务端、无测试。",
+      "declared_dependencies": ["requests"],
+      "detected_techs": ["Python", "HTTPX / REST API Client"],
+      "total_code_lines": 42,
+      "test_file_count": 0,
+      "files": [
+        {
+          "rel_path": "weather.py",
+          "language": "python",
+          "lines": 42,
+          "imports": ["requests", "sys"],
+          "classes": [],
+          "functions": ["fetch_weather"],
+          "is_test": false
+        }
+      ],
+      "turns": [
+        {
+          "turn_id": "CDX-T001",
+          "source_tool": "codex",
+          "role": "user",
+          "text": "帮我直接写一个完整的查上海天气脚本，你直接搞定",
+          "intent_category": "VIBE_DELEGATION",
+          "mentioned_techs": []
+        }
+      ],
+      "user_claimed_highlights": []
+    }
+  ]
+}

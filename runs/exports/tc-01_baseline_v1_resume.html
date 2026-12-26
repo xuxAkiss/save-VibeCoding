@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>林知行 - AI Agent 应用开发工程师（校招/实习）</title>
+<style>
+  :root {
+    --ink: #18181b;
+    --secondary: #52525b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 12px 48px;
+    background: #f3f3f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .toolbar {
+    max-width: 780px;
+    margin: 0 auto 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--secondary);
+  }
+  .toolbar button {
+    border: 1px solid #d4d4d8;
+    background: #18181b;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  .toolbar button.secondary {
+    background: #fff;
+    color: var(--ink);
+  }
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 40px 48px;
+  }
+  header {
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .target-role {
+    font-size: 13.5px;
+    color: var(--secondary);
+    margin-top: 3px;
+  }
+  .meta-right {
+    text-align: right;
+    font-size: 12.5px;
+    color: var(--secondary);
+  }
+  section { margin-bottom: 18px; }
+  h2 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin: 0 0 8px 0;
+    letter-spacing: 0.02em;
+  }
+  .proj-bar {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  .tech-line {
+    font-size: 12.5px;
+    color: var(--secondary);
+    margin-bottom: 8px;
+  }
+  .bullet-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: #27272a;
+  }
+  .bullet-list li { margin-bottom: 5px; }
+  .trace-meta { display: inline-block; margin-left: 4px; }
+  .ev-tag {
+    background: #f4f4f5;
+    color: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: 11px;
+    font-family: Consolas, monospace;
+  }
+  .audit-only-box {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    color: var(--secondary);
+  }
+  body.clean-mode .trace-meta,
+  body.clean-mode .audit-only-box {
+    display: none !important;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar, .trace-meta, .audit-only-box { display: none !important; }
+    .page { border: none; padding: 10mm 12mm; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>简历文档预览</div>
+    <div>
+      <button class="secondary" onclick="document.body.classList.toggle('clean-mode')">切换 纯净稿 / 证据锚点</button>
+      <button onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <header>
+      <div>
+        <h1>林知行</h1>
+        <div class="target-role">求职意向：AI Agent 应用开发工程师（校招/实习）（上海）</div>
+      </div>
+      <div class="meta-right">
+        <div>华东师范大学 · 计算机科学与技术（本科 2027届）</div>
+      </div>
+    </header>
+
+    <section>
+      <h2>教育背景</h2>
+      <div class="proj-bar">
+        <span>华东师范大学 · 计算机科学与技术（本科 2027届）</span>
+        <span style="font-weight:400;color:var(--secondary);font-size:12.5px;">数据结构、操作系统、计算机网络、数据库、云计算</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>技术能力</h2>
+      <ul class="bullet-list">
+        <li>熟练掌握：Python 编程、LLM 提示词设计与结构化输出协议、Pydantic 数据校验、HTTPX 异步/同步 REST 客户端调用、Typer/Argparse 命令行工具开发。</li>
+<li>了解/辅助使用：RAG 向量检索、Pandas/NumPy 数据处理、HTTP 服务端开发、DOCX/PDF 文档生成（以上模块由 AI 辅助生成，正在通过微实验补强）。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>项目经历</h2>
+      <div class="proj-bar">
+        <span>DocPulse 学术文献快速问答小助手 —— 基于 LLM 结构化输出与 CLI 的文献问答工具</span>
+        <span>独立开发者（核心提示词协议与 CLI 交互流）</span>
+      </div>
+      <div class="tech-line">技术栈：Python · LLM Prompt &amp; Structured Output · Pydantic / Schema Validation · HTTPX / REST API Client · CLI Tooling (Typer/Argparse)</div>
+      <ul class="bullet-list">
+        <li>针对学术文献阅读中信息定位效率低的问题，独立设计并实现 DocPulse 命令行问答工具，目标是在终端内完成文献摘要提取与带页码引用的精准问答。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>设计基于 JSON Schema 的 LLM 提示词协议，强制模型输出包含答案文本、引用页码与置信度的结构化 JSON，并使用 Pydantic 进行严格校验与异常重试，确保下游解析的稳定性。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>基于 Typer 构建交互式 CLI 流程，集成 HTTPX 调用外部 LLM API，实现文献加载、多轮问答、引用回溯与结果导出等子命令，代码总量约 620 行。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>通过日志与代码取证确认，带页码引用的 JSON 提示词协议与 Typer CLI 交互流为个人真实贡献，已稳定支撑日常文献问答场景；项目当前无自动化测试文件，后续将补充核心协议单元测试。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+      </ul>
+      
+    </section>
+
+    
+        <section class="audit-only-box">
+          <h2>微实验完成后可解锁条目（仅审阅视图可见，打印自动隐藏）</h2>
+          <ul class="bullet-list"><li><span class="ev-tag">需完成 EXP-01</span> 完成 EXP-01 后：构建 10 例典型检索评测集，开展分块大小与重叠率消融实验，定位稠密检索对精确符号匹配的召回盲区并补充关键词重排，可写入 RAG 检索优化经历。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-PLAN004</span></span></li><li><span class="ev-tag">需完成 EXP-02</span> 完成 EXP-02 后：构建零外部框架依赖的多线程 HTTP REST 服务端，落实请求体 Pydantic 强校验、标准状态码分级与文件下载路径白名单防护，可写入后端服务开发经历。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-PLAN004</span></span></li><li><span class="ev-tag">需完成 EXP-03</span> 完成 EXP-03 后：构建向量化数据清洗与聚合管道，针对缺失值与浮点精度误差建立显式异常隔离与对账断言，可写入数据处理经历。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-PLAN004</span></span></li><li><span class="ev-tag">需完成 EXP-04</span> 完成 EXP-04 后：实现 HTML/DOCX/PDF 三格式简历确定性编译导出，解决 PDF CJK 字体跨平台回退与富文本实体转义崩溃问题，可写入文档生成经历。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-PLAN004</span></span></li></ul>
+        </section>
+        
+    
+        <section class="audit-only-box">
+          <h2>面试应答边界备注（仅审阅视图可见，打印自动隐藏）</h2>
+          <ul class="bullet-list"><li>RAG/向量检索、HTTP 后端、Pandas 数据处理、DOCX/PDF 导出均为 AI 代劳模块，面试中不可声称“独立从零手写”或“自主原创底层引擎”，应诚实说明为 AI 辅助生成并正在通过微实验补强。</li><li>项目零测试文件，不可虚构测试覆盖率或自动化测试框架，可说明已规划补充核心协议单元测试。</li><li>不可将代劳模块包装为个人深度经验，若面试官追问 chunk_size、L2/内积、Content-Length、路径穿越防护、PDF 中文方块与 &amp; 转义等细节，应坦诚当前尚未深入，并展示微实验学习计划。</li></ul>
+        </section>
+        
+  </div>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>林知行 - Python 后端研发工程师（校招/实习）</title>
+<style>
+  :root {
+    --ink: #18181b;
+    --secondary: #52525b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 12px 48px;
+    background: #f3f3f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .toolbar {
+    max-width: 780px;
+    margin: 0 auto 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--secondary);
+  }
+  .toolbar button {
+    border: 1px solid #d4d4d8;
+    background: #18181b;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  .toolbar button.secondary {
+    background: #fff;
+    color: var(--ink);
+  }
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 40px 48px;
+  }
+  header {
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .target-role {
+    font-size: 13.5px;
+    color: var(--secondary);
+    margin-top: 3px;
+  }
+  .meta-right {
+    text-align: right;
+    font-size: 12.5px;
+    color: var(--secondary);
+  }
+  section { margin-bottom: 18px; }
+  h2 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin: 0 0 8px 0;
+    letter-spacing: 0.02em;
+  }
+  .proj-bar {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  .tech-line {
+    font-size: 12.5px;
+    color: var(--secondary);
+    margin-bottom: 8px;
+  }
+  .bullet-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: #27272a;
+  }
+  .bullet-list li { margin-bottom: 5px; }
+  .trace-meta { display: inline-block; margin-left: 4px; }
+  .ev-tag {
+    background: #f4f4f5;
+    color: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: 11px;
+    font-family: Consolas, monospace;
+  }
+  .audit-only-box {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    color: var(--secondary);
+  }
+  body.clean-mode .trace-meta,
+  body.clean-mode .audit-only-box {
+    display: none !important;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar, .trace-meta, .audit-only-box { display: none !important; }
+    .page { border: none; padding: 10mm 12mm; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>简历文档预览</div>
+    <div>
+      <button class="secondary" onclick="document.body.classList.toggle('clean-mode')">切换 纯净稿 / 证据锚点</button>
+      <button onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <header>
+      <div>
+        <h1>林知行</h1>
+        <div class="target-role">求职意向：Python 后端研发工程师（校招/实习）（上海）</div>
+      </div>
+      <div class="meta-right">
+        <div>华东师范大学 · 计算机科学与技术（本科 2027届）</div>
+      </div>
+    </header>
+
+    <section>
+      <h2>教育背景</h2>
+      <div class="proj-bar">
+        <span>华东师范大学 · 计算机科学与技术（本科 2027届）</span>
+        <span style="font-weight:400;color:var(--secondary);font-size:12.5px;">数据结构、操作系统、计算机网络、数据库、云计算</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>技术能力</h2>
+      <ul class="bullet-list">
+        <li>Python 基础：了解脚本编写与第三方库调用，能借助 AI 辅助完成简单命令行工具，尚需系统补强数据结构、异常处理与工程化实践。</li>
+<li>HTTP 客户端：了解使用 HTTPX 调用 REST API 获取 JSON 数据的基本流程，尚未涉及服务端开发、数据库事务与并发处理。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>项目经历</h2>
+      <div class="proj-bar">
+        <span>HelloWeather 一句话天气命令行脚本（个人练习项目）</span>
+        <span>独立开发者（AI 辅助编码）</span>
+      </div>
+      <div class="tech-line">技术栈：Python（基础脚本）、HTTPX / REST API Client（调用公开天气接口）</div>
+      <ul class="bullet-list">
+        <li>为练习命令行工具与 API 调用，独立发起一个 42 行的『一句话天气』脚本项目，目标是通过自然语言输入获取指定城市天气。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>在 AI 辅助下完成脚本骨架，并自行验收输出结果；项目未包含自动化测试，也未进行架构设计与性能优化。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>使用 Python 编写主流程，通过 HTTPX 调用公开天气 REST API 获取 JSON 响应并解析关键字段，完成命令行交互与结果打印。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>脚本可完成基本天气查询演示，但代码规模仅 42 行、测试文件数为 0，属于个人玩具脚本练习，尚未达到生产级后端工程标准。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+      </ul>
+      
+    </section>
+
+    
+    
+        <section class="audit-only-box">
+          <h2>面试应答边界备注（仅审阅视图可见，打印自动隐藏）</h2>
+          <ul class="bullet-list"><li>Python 与 HTTPX 模块属于 AI 代劳，面试中不可声称『独立从零手写』或『自主设计架构』，应诚实说明为 AI 辅助编码并主动阐述个人验收边界。</li><li>项目仅 42 行且无测试，不可包装为『生产级后端经验』或『高并发系统』，避免被追问 HTTP 服务、SQL 事务、Pydantic 校验与单测时露馅。</li><li>若被追问异常降级、并发写库、路径穿越等工程问题，应坦诚当前项目未涉及，并说明后续学习计划。</li></ul>
+        </section>
+        
+  </div>
+</body>
+</html>

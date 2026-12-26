@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>林知行 - AI Agent 应用开发工程师（校招/实习）</title>
+<style>
+  :root {
+    --ink: #18181b;
+    --secondary: #52525b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 12px 48px;
+    background: #f3f3f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .toolbar {
+    max-width: 780px;
+    margin: 0 auto 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--secondary);
+  }
+  .toolbar button {
+    border: 1px solid #d4d4d8;
+    background: #18181b;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  .toolbar button.secondary {
+    background: #fff;
+    color: var(--ink);
+  }
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 40px 48px;
+  }
+  header {
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .target-role {
+    font-size: 13.5px;
+    color: var(--secondary);
+    margin-top: 3px;
+  }
+  .meta-right {
+    text-align: right;
+    font-size: 12.5px;
+    color: var(--secondary);
+  }
+  section { margin-bottom: 18px; }
+  h2 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin: 0 0 8px 0;
+    letter-spacing: 0.02em;
+  }
+  .proj-bar {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  .tech-line {
+    font-size: 12.5px;
+    color: var(--secondary);
+    margin-bottom: 8px;
+  }
+  .bullet-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: #27272a;
+  }
+  .bullet-list li { margin-bottom: 5px; }
+  .trace-meta { display: inline-block; margin-left: 4px; }
+  .ev-tag {
+    background: #f4f4f5;
+    color: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: 11px;
+    font-family: Consolas, monospace;
+  }
+  .audit-only-box {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    color: var(--secondary);
+  }
+  body.clean-mode .trace-meta,
+  body.clean-mode .audit-only-box {
+    display: none !important;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar, .trace-meta, .audit-only-box { display: none !important; }
+    .page { border: none; padding: 10mm 12mm; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>简历文档预览</div>
+    <div>
+      <button class="secondary" onclick="document.body.classList.toggle('clean-mode')">切换 纯净稿 / 证据锚点</button>
+      <button onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <header>
+      <div>
+        <h1>林知行</h1>
+        <div class="target-role">求职意向：AI Agent 应用开发工程师（校招/实习）（上海）</div>
+      </div>
+      <div class="meta-right">
+        <div>华东师范大学 · 计算机科学与技术（本科 2027届）</div>
+      </div>
+    </header>
+
+    <section>
+      <h2>教育背景</h2>
+      <div class="proj-bar">
+        <span>华东师范大学 · 计算机科学与技术（本科 2027届）</span>
+        <span style="font-weight:400;color:var(--secondary);font-size:12.5px;">数据结构、操作系统、计算机网络、数据库、云计算</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>技术能力</h2>
+      <ul class="bullet-list">
+        <li>熟练掌握：Python 后端开发、Pydantic 数据校验与结构化输出、HTTPX 异步/同步 REST API 调用、多智能体编排与证据账本（DAG 溯源）设计、LLM Prompt 工程与单元测试验证。</li>
+<li>了解/辅助使用：SQLite 基础存储、Asyncio 并发模型、原生 HTML/CSS/JS 交互界面（以上模块在项目中由 AI 辅助生成，正在通过微实验补全独立实现能力）。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>项目经历</h2>
+      <div class="proj-bar">
+        <span>CampusFlow 多智能体课程实验评审与协作工作台</span>
+        <span>核心架构与后端开发（独立开发者）</span>
+      </div>
+      <div class="tech-line">技术栈：Python / Pydantic / HTTPX / Multi-Agent Orchestration / Evidence Ledger / LLM Prompt &amp; Structured Output / Unit Testing &amp; Verification</div>
+      <ul class="bullet-list">
+        <li>针对课程实验评审中人工核对证据链耗时且易遗漏的问题，设计并实现 CampusFlow 多智能体评审工作台，核心目标是通过结构化输出与证据账本实现评审结论的可追溯与可验证。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>基于 Python 与 Pydantic 定义评审任务、证据条目与结论的强类型 Schema，使用 HTTPX 封装 LLM REST API 客户端，通过 Multi-Agent Orchestration 编排评审、复核与汇总三个智能体角色，并引入 Evidence Ledger / DAG Traceability 记录每条结论对应的原始证据节点与依赖关系。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>针对 LLM 输出不稳定问题，设计 Prompt 模板与结构化输出解析层，对缺失字段与非法引用进行校验与重试；编写 3 个单元测试文件覆盖 Schema 校验、证据链完整性及编排流程的异常分支，确保核心逻辑可回归验证。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+<li>项目累计约 940 行代码，实现从任务输入、多智能体评审到证据账本输出的完整闭环；所有评审结论均可回溯至具体证据节点，显著降低人工复核成本，核心模块通过单元测试验证。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-LOG002</span></span></li>
+      </ul>
+      
+    </section>
+
+    
+        <section class="audit-only-box">
+          <h2>微实验完成后可解锁条目（仅审阅视图可见，打印自动隐藏）</h2>
+          <ul class="bullet-list"><li><span class="ev-tag">需完成 EXP-01</span> 完成 EXP-01 后，可补充：独立构建零外部框架依赖的多线程 HTTP REST 服务端，实现请求体 Pydantic 强校验、标准状态码分级与文件下载路径白名单防护。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-A003</span></span></li><li><span class="ev-tag">需完成 EXP-02</span> 完成 EXP-02 后，可补充：结合业务读写特征验证 SQLite WAL 并发模式与查询执行计划优化，补充事务回滚边界测试确保数据一致性。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-A003</span></span></li><li><span class="ev-tag">需完成 EXP-03</span> 完成 EXP-03 后，可补充：针对多线程 HTTP 服务设计细粒度状态同步机制，剥离慢速 LLM 网络 I/O 与内存账本临界区以规避阻塞。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-A003</span></span></li><li><span class="ev-tag">需完成 EXP-04</span> 完成 EXP-04 后，可补充：实现基于原生 JS 与 SVG 的交互式可视化看板，完成接口异常降级态与前端输出转义安全加固。 <span class="trace-meta"><span class="ev-tag">E-CODE001</span> <span class="ev-tag">E-A003</span></span></li></ul>
+        </section>
+        
+    
+        <section class="audit-only-box">
+          <h2>面试应答边界备注（仅审阅视图可见，打印自动隐藏）</h2>
+          <ul class="bullet-list"><li>SQLite 存储与 HTML/CSS/JS 前端看板由 AI 辅助生成，不可声称『100% 纯手写』或『独立从零原创底层引擎』；面试时应诚实说明为 AI 辅助实现，并强调已通过微实验补全独立实现与排错能力。</li><li>项目未使用 Redis、Kafka、Kubernetes 或任何高并发架构，严禁提及『十万 QPS』『分布式锁』『消息队列』等虚构指标；如被问及并发，仅可描述当前单机多智能体编排与 HTTPX 调用模式。</li><li>多智能体编排与证据账本为真实核心实现，可深入讲解 DAG 溯源设计与结构化输出校验逻辑；但不得夸大为『自研底层引擎』。</li></ul>
+        </section>
+        
+  </div>
+</body>
+</html>
