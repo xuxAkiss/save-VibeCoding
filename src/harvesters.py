@@ -933,8 +933,10 @@ def discover_local_agent_sessions(home_dir: Path | None = None, max_per_tool: in
         except OSError:
             pass
 
-    # 2. Claude Code (~/.claude/projects and D:\Claude\.claude\projects)
-    claude_roots = [home / ".claude" / "projects", Path(r"D:\Claude\.claude\projects")]
+    # 2. Claude Code (~/.claude/projects and optional D:\Claude\.claude\projects on default host scan)
+    claude_roots = [home / ".claude" / "projects"]
+    if home_dir is None:
+        claude_roots.append(Path(r"D:\Claude\.claude\projects"))
     seen_claude: set[str] = set()
     for croot in claude_roots:
         if not croot.exists():
@@ -1164,6 +1166,8 @@ def harvest_project_bundle(
     files, deps, techs, total_lines, test_cnt = (
         scan_code_repository(target_repo) if target_repo else ([], [], [], 0, 0)
     )
+    if not tools_seen and target_repo is not None:
+        tools_seen.append("local_ast_scan")
 
     # Keep all user turns (up to 300) + recent assistant action turns (up to 150) to keep JSON payloads nimble
     user_turns = [t for t in all_turns if t.role == "user"][:300]

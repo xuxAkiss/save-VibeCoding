@@ -702,6 +702,58 @@ class TestVibeResumeOffline(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+    def test_10_podium_import_workspace_and_binary_log_upload(self) -> None:
+        import base64
+        from src.config import get_data_dir, get_runs_dir
+
+        reg_path = get_runs_dir() / "local_harvest_cache" / "imported_workspaces.json"
+        prior_backup = reg_path.read_text(encoding="utf-8") if reg_path.exists() else None
+
+        server = VibeResumeHTTPServer(("127.0.0.1", 0), VibeResumeRequestHandler, llm_factory=MockVibeLLMClient)
+        port = server.server_address[1]
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        try:
+            zst_bytes = (get_data_dir() / "log_fixtures" / "codex_campusflow.jsonl.zst").read_bytes()
+            b64_zst = "data:application/octet-stream;base64," + base64.b64encode(zst_bytes).decode("ascii")
+
+            with httpx.Client(trust_env=False, timeout=15.0) as client:
+                # 1. Simulate uploading a binary .jsonl.zst log file on a blank podium machine
+                r_up = client.post(
+                    f"http://127.0.0.1:{port}/api/import-workspace",
+                    json={
+                        "project_name": "讲台上传 Codex 压缩日志实测",
+                        "uploaded_files": [{"filename": "codex_campusflow.jsonl.zst", "content_b64": b64_zst}],
+                    },
+                )
+                self.assertEqual(r_up.status_code, 200, r_up.text)
+                up_data = r_up.json()
+                self.assertGreater(up_data["turn_count"], 0)
+                self.assertIn("codex", up_data["workspace"]["tools"])
+
+                # 2. Simulate one-click scanning VibeResume's own live source repository via AST
+                r_self = client.post(
+                    f"http://127.0.0.1:{port}/api/import-workspace",
+                    json={"preset_fixture": "self_repo"},
+                )
+                self.assertEqual(r_self.status_code, 200, r_self.text)
+                self_data = r_self.json()
+                self.assertGreater(self_data["total_code_lines"], 3000)
+                self.assertIn("Python", self_data["detected_techs"])
+
+                # 3. Verify imported workspaces show up in /api/workspaces
+                ws_list = client.get(f"http://127.0.0.1:{port}/api/workspaces").json()["local_workspaces"]
+                ws_keys = {w["workspace_key"] for w in ws_list}
+                self.assertIn(up_data["workspace"]["workspace_key"], ws_keys)
+                self.assertIn(self_data["workspace"]["workspace_key"], ws_keys)
+        finally:
+            server.shutdown()
+            server.server_close()
+            if prior_backup is not None:
+                reg_path.write_text(prior_backup, encoding="utf-8")
+            elif reg_path.exists():
+                reg_path.unlink()
+
 
 if __name__ == "__main__":
     unittest.main()

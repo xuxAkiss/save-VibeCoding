@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import mimetypes
 import traceback
@@ -11,7 +12,15 @@ from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
 from src.agents import CoachAgent, ForensicsAgent, JobMatchAgent, ResumeAgent
-from src.config import Settings, get_charts_dir, get_data_dir, get_exports_dir, get_runs_dir, sanitize_filename_slug
+from src.config import (
+    Settings,
+    get_charts_dir,
+    get_data_dir,
+    get_exports_dir,
+    get_project_root,
+    get_runs_dir,
+    sanitize_filename_slug,
+)
 from src.engine import ClaimEvidenceLedger, DynamicOrchestrator, FixedRoundRobinOrchestrator
 from src.engine.interactive_coach import (
     apply_unlocked_skills_to_forensics,
@@ -45,6 +54,55 @@ def _read_json_if_exists(path: Path) -> Any:
         except Exception:
             return None
     return None
+
+
+def _get_imported_registry_path() -> Path:
+    cache_dir = get_runs_dir() / "local_harvest_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    return cache_dir / "imported_workspaces.json"
+
+
+def _load_imported_workspaces() -> list[dict[str, Any]]:
+    raw = _read_json_if_exists(_get_imported_registry_path())
+    if not isinstance(raw, list):
+        return []
+    valid: list[dict[str, Any]] = []
+    for item in raw:
+        if not isinstance(item, dict) or not item.get("workspace_key"):
+            continue
+        logs = [p for p in (item.get("readable_log_paths") or []) if Path(p).is_file()]
+        wpath = str(item.get("workspace_path") or "").strip()
+        has_repo = bool(wpath and Path(wpath).is_dir())
+        if not logs and not has_repo:
+            continue
+        item["readable_log_paths"] = logs
+        item["all_log_paths"] = logs
+        item["repo_exists"] = has_repo
+        item["readable"] = True
+        valid.append(item)
+    return valid
+
+
+def _save_imported_workspace(entry: dict[str, Any]) -> None:
+    existing = [w for w in _load_imported_workspaces() if w.get("workspace_key") != entry.get("workspace_key")]
+    updated = [entry] + existing[:19]
+    _get_imported_registry_path().write_text(
+        json.dumps(updated, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
+def _merge_discovered_and_imported_workspaces(max_per_tool: int = 20) -> list[dict[str, Any]]:
+    imported = _load_imported_workspaces()
+    discovered = discover_local_workspaces(max_per_tool=max_per_tool)
+    seen = {w["workspace_key"] for w in imported}
+    merged = list(imported)
+    for w in discovered:
+        w["default_selected"] = is_meaningful_default_workspace(w)
+        if w["workspace_key"] not in seen:
+            merged.append(w)
+            seen.add(w["workspace_key"])
+    return merged
 
 
 class VibeResumeHTTPServer(ThreadingHTTPServer):
@@ -155,9 +213,7 @@ class VibeResumeRequestHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/workspaces":
-            local_ws = discover_local_workspaces(max_per_tool=20)
-            for w in local_ws:
-                w["default_selected"] = is_meaningful_default_workspace(w)
+            local_ws = _merge_discovered_and_imported_workspaces(max_per_tool=20)
             projects_raw = (_read_json_if_exists(get_data_dir() / "sample_projects.json") or {}).get("projects", [])
             default_run_map = {
                 "PROJ-AGENT-HUB": "TC-03_dynamic.json",
@@ -429,7 +485,7 @@ class VibeResumeRequestHandler(BaseHTTPRequestHandler):
                 toolbox = VibeResumeToolbox()
                 kind = str(body.get("kind") or "sample")
                 if kind == "portfolio":
-                    local_ws = discover_local_workspaces(max_per_tool=20)
+                    local_ws = _merge_discovered_and_imported_workspaces(max_per_tool=20)
                     selected_keys = set(body.get("selected_keys") or [])
                     if selected_keys:
                         chosen = [w for w in local_ws if w["workspace_key"] in selected_keys]
@@ -543,6 +599,120 @@ class VibeResumeRequestHandler(BaseHTTPRequestHandler):
                             "deferred_topics": c_res["deferred_topics"],
                         },
                         "linked_run": linked_run,
+                    },
+                )
+                return
+
+            if path == "/api/import-workspace":
+                preset = str(body.get("preset_fixture") or "").strip()
+                custom_name = str(body.get("project_name") or "").strip()
+                repo_dir_str = str(body.get("repo_dir") or "").strip()
+                uploaded_files = list(body.get("uploaded_files") or [])
+
+                log_paths: list[Path] = []
+                rdir: Path | None = None
+
+                if preset == "self_repo":
+                    rdir = get_project_root()
+                    if not custom_name:
+                        custom_name = "VibeResume 自身源码库 (实时 AST 扫描)"
+                elif preset == "codex_agy_raw":
+                    f_dir = get_data_dir() / "log_fixtures"
+                    log_paths.extend(
+                        p for p in [f_dir / "codex_campusflow.jsonl.zst", f_dir / "antigravity_campusflow.jsonl"]
+                        if p.is_file()
+                    )
+                    if not custom_name:
+                        custom_name = "CampusFlow (Codex .zst + AGY 实时解压)"
+                elif preset == "dsh_claude_raw":
+                    f_dir = get_data_dir() / "log_fixtures"
+                    log_paths.extend(
+                        p for p in [f_dir / "dsh_docpulse.v4.jsonl.zstd", f_dir / "claude_docpulse.jsonl"]
+                        if p.is_file()
+                    )
+                    if not custom_name:
+                        custom_name = "DocPulse (DSH .zstd + Claude 实时解压)"
+
+                if repo_dir_str:
+                    cand_dir = Path(repo_dir_str).expanduser()
+                    if not cand_dir.exists() or not cand_dir.is_dir():
+                        self._send_json(400, {"error": f"指定的代码目录不存在或不可访问：{repo_dir_str}"})
+                        return
+                    rdir = cand_dir
+
+                if uploaded_files:
+                    uploads_dir = get_runs_dir() / "local_harvest_cache" / "uploads"
+                    uploads_dir.mkdir(parents=True, exist_ok=True)
+                    allowed_exts = (
+                        ".v4.jsonl.zstd",
+                        ".jsonl.zstd",
+                        ".jsonl.zst",
+                        ".zstd",
+                        ".zst",
+                        ".jsonl",
+                        ".json",
+                        ".md",
+                    )
+                    for idx, uf in enumerate(uploaded_files[:10]):
+                        if not isinstance(uf, dict):
+                            continue
+                        orig_name = str(uf.get("filename") or f"session_{idx}.jsonl").strip()
+                        b64_str = str(uf.get("content_b64") or "").strip()
+                        if not b64_str:
+                            continue
+                        if "," in b64_str and b64_str.lower().startswith("data:"):
+                            b64_str = b64_str.split(",", 1)[1]
+                        raw_bytes = base64.b64decode(b64_str)
+                        lower_orig = orig_name.lower()
+                        matched_ext = next((ext for ext in allowed_exts if lower_orig.endswith(ext)), ".jsonl")
+                        stem_part = orig_name[: max(1, len(orig_name) - len(matched_ext))]
+                        safe_stem = sanitize_filename_slug(stem_part, f"upload_{idx}")
+                        dest_path = uploads_dir / f"{safe_stem}{matched_ext}"
+                        dest_path.write_bytes(raw_bytes)
+                        log_paths.append(dest_path)
+
+                if not log_paths and rdir is None:
+                    self._send_json(400, {"error": "请上传至少一个会话日志文件（.jsonl/.zst/.zstd/.md）或填写有效的本地代码目录"})
+                    return
+
+                final_name = custom_name or (rdir.name if rdir else log_paths[0].name)
+                safe_pid = "IMP-" + sanitize_filename_slug(final_name, "workspace")
+                bundle = harvest_project_bundle(
+                    project_name=final_name,
+                    log_paths=log_paths,
+                    repo_dir=rdir,
+                    project_id=safe_pid,
+                )
+                if bundle.total_code_lines == 0 and len(bundle.turns) == 0:
+                    self._send_json(400, {"error": "未从所选文件或目录中检出有效代码或对话轮次，请核对文件格式或目录路径"})
+                    return
+
+                ws_entry = {
+                    "workspace_key": f"imported::{safe_pid}",
+                    "kind": "local",
+                    "imported": True,
+                    "project_id": bundle.project_id,
+                    "project_name": bundle.project_name,
+                    "workspace_path": str(rdir) if rdir else "",
+                    "tools": bundle.source_tools or ["local_ast_scan"],
+                    "session_count": max(1, len(log_paths)),
+                    "readable_log_paths": [str(p) for p in log_paths],
+                    "all_log_paths": [str(p) for p in log_paths],
+                    "total_log_bytes": sum(p.stat().st_size for p in log_paths if p.exists()),
+                    "total_code_lines": bundle.total_code_lines,
+                    "repo_exists": bool(rdir),
+                    "readable": True,
+                    "default_selected": True,
+                }
+                _save_imported_workspace(ws_entry)
+                self._send_json(
+                    200,
+                    {
+                        "workspace": ws_entry,
+                        "file_count": len(bundle.files),
+                        "turn_count": len(bundle.turns),
+                        "total_code_lines": bundle.total_code_lines,
+                        "detected_techs": bundle.detected_techs,
                     },
                 )
                 return

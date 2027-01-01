@@ -6,7 +6,7 @@ import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from dotenv import load_dotenv
+from dotenv import dotenv_values
 
 
 def sanitize_filename_slug(raw: str, fallback: str = "project") -> str:
@@ -59,21 +59,39 @@ class Settings:
 
     @classmethod
     def load(cls, env_path: Path | None = None) -> "Settings":
-        """Load settings from optional .env file and OS environment variables."""
+        """Load settings dynamically from .env (supports live hot-reload on edit) with OS env fallback."""
         target_env = env_path or (get_project_root() / ".env")
+        file_vals: dict[str, str | None] = {}
         if target_env.exists():
-            load_dotenv(dotenv_path=target_env, override=False)
+            file_vals = dotenv_values(dotenv_path=target_env)
+
+        def _pick(key: str, default: str) -> str:
+            fval = (file_vals.get(key) or "").strip()
+            if fval:
+                return fval
+            return os.getenv(key, default).strip()
 
         return cls(
-            deepseek_api_key=os.getenv("DEEPSEEK_API_KEY", "").strip(),
-            deepseek_base_url=os.getenv("DEEPSEEK_BASE_URL", "https://chat.ecnu.edu.cn/open/api/v1").strip(),
-            deepseek_model=os.getenv("DEEPSEEK_MODEL", "ecnu-max").strip(),
-            temperature=float(os.getenv("DEEPSEEK_TEMPERATURE", "0.2")),
-            timeout_seconds=float(os.getenv("DEEPSEEK_TIMEOUT_SECONDS", "95")),
-            max_retries=int(os.getenv("DEEPSEEK_MAX_RETRIES", "2")),
+            deepseek_api_key=_pick("DEEPSEEK_API_KEY", ""),
+            deepseek_base_url=_pick("DEEPSEEK_BASE_URL", "https://chat.ecnu.edu.cn/open/api/v1"),
+            deepseek_model=_pick("DEEPSEEK_MODEL", "ecnu-max"),
+            temperature=float(_pick("DEEPSEEK_TEMPERATURE", "0.2")),
+            timeout_seconds=float(_pick("DEEPSEEK_TIMEOUT_SECONDS", "95")),
+            max_retries=int(_pick("DEEPSEEK_MAX_RETRIES", "2")),
         )
 
     def has_valid_api_key(self) -> bool:
         """Return True if a non-placeholder API key is configured."""
-        placeholders = {"", "your_deepseek_api_key_here", "your_ecnu_api_key_here"}
-        return self.deepseek_api_key not in placeholders
+        k = self.deepseek_api_key.strip()
+        if not k:
+            return False
+        placeholders = {
+            "your_deepseek_api_key_here",
+            "your_ecnu_api_key_here",
+            "sk-xxxxxxxxxxxxxxxxxxxxxxxx",
+        }
+        if k in placeholders or "your_" in k.lower() or "xxxx" in k.lower():
+            return False
+        if any("\u4e00" <= ch <= "\u9fff" for ch in k):
+            return False
+        return True

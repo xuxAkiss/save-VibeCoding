@@ -853,7 +853,10 @@
 
     <div class="section-caption" style="padding: 4px 16px 6px;">
       <span>扫描发现的 AI 工具项目</span>
-      <button class="icon-btn" title="重新扫描本机 Claude / Codex / DeepSeek Harness / Antigravity" onclick="refreshWorkspaces()">↻</button>
+      <span style="display:inline-flex;gap:4px;align-items:center;">
+        <button class="icon-btn" style="font-size:11px;padding:1px 6px;border:1px solid var(--border);background:var(--surface);" title="在新电脑/答辩讲台上传 .jsonl/.zst/.zstd 会话日志或指定任意本地代码目录" onclick="openImportDrawer()">+ 导入</button>
+        <button class="icon-btn" title="重新扫描本机 Claude / Codex / DeepSeek Harness / Antigravity" onclick="refreshWorkspaces()">↻</button>
+      </span>
     </div>
 
     <div class="workspaces-scroll" id="sidebarWorkspaces">
@@ -1191,6 +1194,50 @@
   </div>
 </div>
 
+<!-- SLIDE-OVER DRAWER: IMPORT EXTERNAL LOGS OR LOCAL CODE REPO (FOR BLANK / PODIUM PC) -->
+<div class="modal-backdrop" id="importDrawerBackdrop" onclick="if(event.target===this)closeImportDrawer()">
+  <div class="drawer-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:12px;">
+      <strong style="font-size:14px;">导入外部会话日志或代码目录（新环境 / 答辩讲台）</strong>
+      <button class="icon-btn" onclick="closeImportDrawer()">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:12px;">
+      在未安装 Claude / Codex / DeepSeek Harness 的全新环境或答辩讲台电脑上，可直接从 U 盘上传原始会话日志（自动支持 <code>.zst</code> / <code>.zstd</code> 二进制解压与密钥脱敏），或填入任意本地代码文件夹执行实时 AST 扫描。
+    </div>
+
+    <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;">讲台零配置一键实测（调用真实 AST 扫描器与 zstd 二进制解压）</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn" style="height:26px;font-size:11.5px;" onclick="runPresetImport('self_repo')">实扫当前 VibeResume 源码库</button>
+        <button class="btn" style="height:26px;font-size:11.5px;" onclick="runPresetImport('codex_agy_raw')">解压 Codex .zst + AGY 日志</button>
+        <button class="btn" style="height:26px;font-size:11.5px;" onclick="runPresetImport('dsh_claude_raw')">解压 DSH .zstd + Claude 日志</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;">自定义项目名称（可选）</label>
+      <input type="text" id="importProjectNameInput" placeholder="留空则自动按目录名或日志文件名生成" style="width:100%;" />
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;">方式一：上传 AI 编程会话日志文件（可多选 .jsonl / .zst / .zstd / .md）</label>
+      <input type="file" id="importLogFilesInput" accept=".jsonl,.zst,.zstd,.json,.md" multiple style="width:100%;font-size:12px;" />
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;">方式二：指定本机任意代码仓库目录路径（可选，可与日志同时提供）</label>
+      <input type="text" id="importRepoDirInput" placeholder="例如：D:\my_project 或 /Users/name/my_project" style="width:100%;" />
+    </div>
+
+    <div id="importResultNotice" style="font-size:12px;color:var(--ink-secondary);margin-bottom:12px;"></div>
+
+    <div style="margin-top:auto;display:flex;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+      <button class="btn" onclick="closeImportDrawer()">取消</button>
+      <button class="btn btn-primary" id="btnSubmitImport" onclick="submitCustomWorkspaceImport()">立即解析并载入工作区</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const TOOL_SHORT = {
   antigravity: "AGY",
@@ -1198,6 +1245,7 @@ const TOOL_SHORT = {
   codex: "CODEX",
   deepseek_harness: "DSH",
   continue: "CONT",
+  local_ast_scan: "AST源码",
   generic: "LOG"
 };
 
@@ -1273,6 +1321,75 @@ function switchView(viewName) {
 
 function openJdDrawer() { document.getElementById("jdDrawerBackdrop").classList.add("open"); }
 function closeJdDrawer() { document.getElementById("jdDrawerBackdrop").classList.remove("open"); }
+function openImportDrawer() {
+  document.getElementById("importResultNotice").textContent = "";
+  document.getElementById("importDrawerBackdrop").classList.add("open");
+}
+function closeImportDrawer() { document.getElementById("importDrawerBackdrop").classList.remove("open"); }
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(reader.error || new Error("读取文件失败"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function runPresetImport(presetKey) {
+  await executeImportRequest({ preset_fixture: presetKey });
+}
+
+async function submitCustomWorkspaceImport() {
+  const projName = (document.getElementById("importProjectNameInput").value || "").trim();
+  const repoDir = (document.getElementById("importRepoDirInput").value || "").trim();
+  const fileInput = document.getElementById("importLogFilesInput");
+  const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
+  const uploaded = [];
+  for (const f of files.slice(0, 10)) {
+    const b64 = await readFileAsBase64(f);
+    uploaded.push({ filename: f.name, content_b64: b64 });
+  }
+  await executeImportRequest({
+    project_name: projName,
+    repo_dir: repoDir,
+    uploaded_files: uploaded
+  });
+}
+
+async function executeImportRequest(payload) {
+  const btn = document.getElementById("btnSubmitImport");
+  const notice = document.getElementById("importResultNotice");
+  if (btn) btn.disabled = true;
+  if (notice) notice.textContent = "正在执行静态 AST 扫描与日志解压脱敏...";
+  setHeaderStatus("正在导入并解析外部项目...", true);
+  try {
+    const res = await fetch("/api/import-workspace", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      if (notice) notice.innerHTML = `<span style="color:var(--err);">${esc(data.error || "导入失败")}</span>`;
+      setHeaderStatus("导入未通过");
+      return;
+    }
+    const ws = data.workspace;
+    const wsRes = await fetch("/api/workspaces");
+    WORKSPACES = await wsRes.json();
+    PORTFOLIO_SELECTED_KEYS.add(ws.workspace_key);
+    renderSidebarWorkspaces();
+    closeImportDrawer();
+    await selectWorkspace(ws.workspace_key);
+    setHeaderStatus(`已导入「${ws.project_name}」（${data.total_code_lines} 行源码 · ${data.turn_count} 轮对话）`);
+  } catch (err) {
+    if (notice) notice.innerHTML = `<span style="color:var(--err);">${esc(err.message)}</span>`;
+    setHeaderStatus("导入异常");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 
 function initPortfolioDefaults() {
   if (PORTFOLIO_INIT_DONE) return;
@@ -1440,18 +1557,23 @@ function renderSidebarWorkspaces() {
 
   const locals = WORKSPACES.local_workspaces || [];
   if (locals.length) {
-    html += `<div class="section-caption" style="margin-top:2px;">本机 AI 工具记录 (${locals.length})</div>`;
+    html += `<div class="section-caption" style="margin-top:2px;">本机与现场导入记录 (${locals.length})</div>`;
     locals.forEach(ws => {
       const activeCls = (ACTIVE_WS && ACTIVE_WS.workspace_key === ws.workspace_key) ? "active" : "";
       const toolsStr = (ws.tools || []).map(t => TOOL_SHORT[t] || t).join(" · ");
       const dotCls = (ws.readable || ws.repo_exists) ? "dot-ok" : "dot-muted";
+      const metaRight = ws.imported && ws.total_code_lines ? `${ws.total_code_lines} 行` : `${ws.session_count} 会话`;
       html += `<button class="ws-item ${activeCls}" onclick='selectWorkspace(${JSON.stringify(ws.workspace_key)})'>
         <div class="ws-row-top">
           <span class="ws-name"><span class="dot ${dotCls}"></span>${esc(ws.project_name)}</span>
         </div>
-        <div class="ws-meta">${esc(toolsStr)} · ${ws.session_count} 会话</div>
+        <div class="ws-meta">${esc(toolsStr)} · ${esc(metaRight)}</div>
       </button>`;
     });
+  } else {
+    html += `<div style="margin:4px 8px 8px;padding:8px 10px;border:1px dashed var(--border-strong);border-radius:6px;background:var(--surface);font-size:11.5px;color:var(--ink-muted);line-height:1.45;">
+      当前新环境未检出默认路径日志。可点击上方 <strong>+ 导入</strong> 现场上传 <code>.jsonl/.zst/.zstd</code> 日志或扫描本地代码目录。
+    </div>`;
   }
 
   const samples = WORKSPACES.sample_workspaces || [];
