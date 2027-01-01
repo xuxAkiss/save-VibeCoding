@@ -664,7 +664,9 @@ def cmd_package_submission(
                     real_matches = [
                         m.group(0)
                         for m in SECRET_PATTERNS[0].finditer(txt)
-                        if "REDACTED" not in m.group(0) and "1234567890abcdef" not in m.group(0)
+                        if "REDACTED" not in m.group(0)
+                        and "1234567890abcdef" not in m.group(0)
+                        and "xxxxxx" not in m.group(0).lower()
                     ]
                     if real_matches:
                         secret_hits.append(f"{rel_posix}: {real_matches[0][:8]}***")

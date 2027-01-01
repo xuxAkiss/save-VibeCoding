@@ -88,7 +88,7 @@ class Settings:
         placeholders = {
             "your_deepseek_api_key_here",
             "your_ecnu_api_key_here",
-            "sk-xxxxxxxxxxxxxxxxxxxxxxxx",
+            "your_openai_compat_api_key_here",
         }
         if k in placeholders or "your_" in k.lower() or "xxxx" in k.lower():
             return False
